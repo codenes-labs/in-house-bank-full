@@ -7,6 +7,7 @@ import {
 import { isHoldingAdminEmail } from '../holding/holding-admin';
 import { canProvisionHoldingCompanies, type HoldingProvisionerSession } from '../holding/holding-provision';
 import { filterDesktopNavByMenuAccess, filterMobileNavByMenuAccess } from './filter-nav-by-menu-access';
+import { ASSISTANT_NAV_LABEL, ASSISTANT_REPORT_LABEL, ASSISTANT_REPORT_ROUTE, ASSISTANT_ROUTE } from './assistant-nav-label';
 import { EXTRATO_KIND_OPTIONS, ExtratoKind } from '../ledger/extrato-kind';
 
 export interface ShellNavItem {
@@ -36,6 +37,7 @@ export const RELATORIOS_EXTRATO_NAV_ITEMS: readonly ShellNavItem[] = EXTRATO_KIN
 
 export const RELATORIOS_DESKTOP_NAV_ITEMS: readonly ShellNavItem[] = [
   ...RELATORIOS_EXTRATO_NAV_ITEMS,
+  { to: ASSISTANT_REPORT_ROUTE, label: ASSISTANT_REPORT_LABEL },
   { to: '/relatorios/resumo', label: 'Resumo' },
 ];
 
@@ -65,6 +67,7 @@ export const DESKTOP_NAV_GROUPS: readonly ShellNavGroup[] = [
       { to: '/financeiro', label: 'Financeiro' },
       { to: '/caixinhas', label: 'Caixinhas' },
       { to: '/parcelamentos', label: 'Parcelamentos' },
+      { to: ASSISTANT_ROUTE, label: ASSISTANT_NAV_LABEL },
     ],
   },
   {
@@ -118,7 +121,7 @@ export function mobileNavItemsForUser(
   return filterMobileNavByMenuAccess(MOBILE_BOTTOM_NAV, access);
 }
 
-export const PATRIMONIO_ROUTE_PREFIXES = ['/patrimonio', '/financeiro', '/caixinhas', '/parcelamentos'] as const;
+export const PATRIMONIO_ROUTE_PREFIXES = ['/patrimonio', '/financeiro', '/caixinhas', '/parcelamentos', ASSISTANT_ROUTE] as const;
 
 export const RELATORIOS_ROUTE_PREFIXES = ['/relatorios'] as const;
 

@@ -3,12 +3,14 @@ import {
   ArrowDownUp,
   Landmark,
   Settings2,
+  SlidersHorizontal,
   User,
   UserRound,
   WalletCards,
   type LucideIcon,
 } from 'lucide-react';
 import { Card } from '../../components/ui';
+import { ASSISTANT_NAV_LABEL, ASSISTANT_SETTINGS_ROUTE } from '../../domain/navigation/assistant-nav-label';
 import { SettingsPageHeader } from './settings-page-header';
 
 const hubItems: readonly {
@@ -34,6 +36,12 @@ const hubItems: readonly {
     label: 'Parcelamentos',
     description: 'Valores padrão, carnê, PDF, WhatsApp e logotipo.',
     icon: WalletCards,
+  },
+  {
+    to: ASSISTANT_SETTINGS_ROUTE,
+    label: ASSISTANT_NAV_LABEL,
+    description: 'Caixinha de cada fatia e objetivo personalizado.',
+    icon: SlidersHorizontal,
   },
   {
     to: '/configuracoes/financeiro',

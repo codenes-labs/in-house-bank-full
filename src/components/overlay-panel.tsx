@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { Button, cx } from './ui';
@@ -19,6 +19,29 @@ export function OverlayPanel({
   /** `modal` — acima de Swagger/embeds (sumário da doc no mobile). */
   layer?: 'default' | 'modal';
 }) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onCloseRef.current();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (origin?.isConnected) {
+        origin.focus();
+      }
+    };
+  }, [open]);
+
   if (!open) {
     return null;
   }

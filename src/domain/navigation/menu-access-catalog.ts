@@ -1,4 +1,5 @@
 import { ExtratoKind } from '../ledger/extrato-kind';
+import { ASSISTANT_NAV_LABEL, ASSISTANT_REPORT_LABEL, ASSISTANT_REPORT_ROUTE, ASSISTANT_ROUTE } from './assistant-nav-label';
 
 export type MenuAccessCatalogCategory = 'patrimonio' | 'holding' | 'relatorios' | 'conta';
 
@@ -30,6 +31,7 @@ const EXTRATO_ROUTE_ENTRIES: MenuAccessRouteEntry[] = [
     label: 'Saldo livre',
     category: 'relatorios',
   },
+  { to: ASSISTANT_REPORT_ROUTE, label: ASSISTANT_REPORT_LABEL, category: 'relatorios' },
   { to: '/relatorios/resumo', label: 'Resumo', category: 'relatorios' },
 ];
 
@@ -37,6 +39,7 @@ export const MENU_ACCESS_ROUTE_DEFINITIONS: readonly MenuAccessRouteEntry[] = [
   { to: '/financeiro', label: 'Financeiro', category: 'patrimonio' },
   { to: '/caixinhas', label: 'Caixinhas', category: 'patrimonio' },
   { to: '/parcelamentos', label: 'Parcelamentos', category: 'patrimonio' },
+  { to: ASSISTANT_ROUTE, label: ASSISTANT_NAV_LABEL, category: 'patrimonio' },
   ...EXTRATO_ROUTE_ENTRIES,
   { to: '/configuracoes', label: 'Ajustes', category: 'conta' },
   { to: '/holding/empresas', label: 'Cadastro de empresas', category: 'holding' },

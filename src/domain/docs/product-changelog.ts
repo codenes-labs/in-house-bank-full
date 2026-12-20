@@ -18,6 +18,11 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
       {
         title: 'Adicionado',
         items: [
+          'Relatório Divisões (Relatórios, depois de Saldo livre): o Registro de divisões saiu do Assistente financeiro e virou relatório no padrão dos outros extratos: filtro Período, botão Baixar extrato (PDF), resumo e lista por mês, com a ordem quando há mais de uma divisão no mês. O título do mês mostra só o nome, sem valor, como nos outros extratos. No assistente, "Já aplicado" virou uma linha de status no passo 4 com o botão "Aplicar de novo", e o link "Objetivo personalizado" saiu do passo 3.',
+          'Assistente financeiro refeito: faixa azul com renda e objetivos em cartões, passo 3 em cartões por fatia com selo de destino, resumo com bloco de Total e Aplicar dentro, Registro em linha do tempo com chips por destino, largura máxima de 1280px e barra fixa do celular mais estável.',
+          'Assistente financeiro: Registro de divisões na tela (5 mais recentes e Ver todas), resumo como passo 4 sem acompanhar a rolagem, mês da renda sempre o atual e sem o link Ajustar destinos.',
+          'Assistente financeiro redesenhado: passos numerados, resumo fixo com barra e botão Aplicar, motivo do bloqueio e botão fixo no celular. Esc fecha a confirmação e falha no meio da aplicação recarrega os dados e evita duplicar.',
+          'Assistente financeiro (SPEC-24): divida a renda do mês entre Saldo livre e caixinhas por objetivo (Equilibrado, Foco em caixinhas, Contas altas ou personalizado), com aviso de repetição no mês. Destinos em Ajustes. O app não movimenta dinheiro real.',
           'Extrato de Parcelamento (SPEC-16): filtro de status (Todos, Pendentes, Quitados, Atrasados) e total de parcelamentos registrados no período.',
           'Extrato de Saldo livre (SPEC-10): filtro Tipo (Todos, Entradas, Saídas) e totais de entrada, saída e saldo líquido do período.',
           'Extrato de Caixinha (SPEC-10): filtro Tipo (Todos, Aportes, Resgates), seletor de Caixinha (com 2 ou mais) e totais de entrada, saída e saldo líquido do período.',

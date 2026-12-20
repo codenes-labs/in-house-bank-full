@@ -10,6 +10,7 @@ import type { FreeBalanceWithdrawal } from '../domain/models/free-balance-withdr
 import { mapCashBox, type Row } from './rows';
 import type { Installment } from '../domain/models/installment';
 import type { InstallmentPlan } from '../domain/models/installment-plan';
+import { parseIncomeAssistantConfig } from '../domain/income-assistant/income-assistant-config';
 import type { Settings } from '../domain/models/settings';
 
 type Sql = NeonQueryFunction<false, false>;
@@ -46,13 +47,16 @@ export async function replaceUserBackup(sql: Sql, userId: string, backup: AppDat
 }
 
 export async function saveSettings(sql: Sql, userId: string, settings: Settings): Promise<void> {
+  // Sem o campo (cliente antigo ou cadastro inicial), preserva o que já está salvo. Com o campo, normaliza.
+  const incomeAssistantJson =
+    settings.incomeAssistant === undefined ? null : JSON.stringify(parseIncomeAssistantConfig(settings.incomeAssistant));
   await sql.transaction([
     sql`select set_config('app.user_id', ${userId}, true)`,
     sql`insert into settings (
       user_id, business_name, document, city, default_pix_key, default_institution,
       default_installments, default_due_day, default_interest_type, theme, cdi_annual_percent,
       milestones_cents, free_balance_cents, pdf_footer_text, payment_instructions,
-      responsibility_term, whatsapp_message_template, logo_data_url, updated_at
+      responsibility_term, whatsapp_message_template, logo_data_url, income_assistant, updated_at
     ) values (
       ${userId}::uuid, ${settings.businessName}, ${settings.document ?? null}, ${settings.city},
       ${settings.defaultPixKey}, ${settings.defaultInstitution}, ${settings.defaultInstallments},
@@ -60,7 +64,7 @@ export async function saveSettings(sql: Sql, userId: string, settings: Settings)
       ${settings.cdiAnnualPercent}, ${JSON.stringify(settings.milestonesCents)}::jsonb,
       ${settings.freeBalanceCents}, ${settings.pdfFooterText ?? null}, ${settings.paymentInstructions ?? null},
       ${settings.responsibilityTerm ?? null}, ${settings.whatsappMessageTemplate ?? null},
-      ${settings.logoDataUrl ?? null}, now()
+      ${settings.logoDataUrl ?? null}, coalesce(${incomeAssistantJson}::jsonb, '{}'::jsonb), now()
     )
     on conflict (user_id) do update set
       business_name = excluded.business_name,
@@ -80,6 +84,7 @@ export async function saveSettings(sql: Sql, userId: string, settings: Settings)
       responsibility_term = excluded.responsibility_term,
       whatsapp_message_template = excluded.whatsapp_message_template,
       logo_data_url = excluded.logo_data_url,
+      income_assistant = coalesce(${incomeAssistantJson}::jsonb, settings.income_assistant),
       updated_at = now()`,
   ]);
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Landmark, PiggyBank, WalletCards } from 'lucide-react';
+import { Landmark, PiggyBank, Sparkles, WalletCards } from 'lucide-react';
 import { Card } from '../components/ui';
+import { ASSISTANT_NAV_LABEL, ASSISTANT_ROUTE } from '../domain/navigation/assistant-nav-label';
 
 const items = [
   {
@@ -20,6 +21,12 @@ const items = [
     label: 'Parcelamentos',
     description: 'Empréstimos e compras parceladas.',
     icon: WalletCards,
+  },
+  {
+    to: ASSISTANT_ROUTE,
+    label: ASSISTANT_NAV_LABEL,
+    description: 'Divida sua renda do mês entre saldo livre e caixinhas.',
+    icon: Sparkles,
   },
 ] as const;
 

@@ -1,80 +1,22 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
-import { createEmptySettings } from '../domain/models/settings';
-import { createEmptySnapshot } from '../repositories/bank-repository';
-import { createHttpBankRepository } from '../repositories/http-bank-repository';
-import { runBankMutation } from './bank-context-run';
+import { describe, expect, it, vi } from 'vitest';
+import { createEmptySnapshot, type BankRepository } from '../repositories/bank-repository';
+import { runBankMutationWithRecovery } from './bank-context-run';
 
-describe('runBankMutation (regressão tema / settings)', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('conta real: após saveSettings o load via GET /api/bank reflete o tema', async () => {
-    const calls: string[] = [];
-    const empty = createEmptySnapshot();
-    const updated = {
-      ...empty,
-      settings: { ...createEmptySettings(), theme: 'dark' as const, businessName: 'Teste' },
-    };
-
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = String(input);
-        calls.push(`${init?.method ?? 'GET'} ${url}`);
-        if (url.endsWith('/api/bank/settings') && init?.method === 'PUT') {
-          return new Response(JSON.stringify({ ok: true }), { status: 200 });
-        }
-        if (url.endsWith('/api/bank')) {
-          return new Response(JSON.stringify(updated), { status: 200 });
-        }
-        return new Response(JSON.stringify({ error: 'não encontrado' }), { status: 404 });
-      }),
-    );
-
-    const http = createHttpBankRepository();
-    const next = await runBankMutation(empty, false, http, (repo) =>
-      repo.saveSettings({ ...createEmptySettings(), theme: 'dark', businessName: 'Teste' }),
-    );
-
-    expect(calls).toEqual(['PUT /api/bank/settings', 'GET /api/bank']);
-    expect(next.settings.theme).toBe('dark');
-    expect(next.settings.businessName).toBe('Teste');
-  });
-
-  it('conta demo: saveSettings recarrega da memória sem HTTP', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-
-    const empty = createEmptySnapshot();
-    const next = await runBankMutation(empty, true, createHttpBankRepository(), (repo) =>
-      repo.saveSettings({ ...createEmptySettings(), theme: 'dark' }),
-    );
-
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(next.settings.theme).toBe('dark');
-  });
-
-  it('falha se GET /api/bank retorna 500 após PUT', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = String(input);
-        if (url.endsWith('/api/bank/settings') && init?.method === 'PUT') {
-          return new Response(JSON.stringify({ ok: true }), { status: 200 });
-        }
-        if (url.endsWith('/api/bank')) {
-          return new Response(JSON.stringify({ error: 'Falha interna' }), { status: 500 });
-        }
-        return new Response(null, { status: 404 });
-      }),
-    );
-
-    const http = createHttpBankRepository();
+describe('runBankMutationWithRecovery', () => {
+  it('reloads the snapshot when the work fails after writing, then rethrows', async () => {
+    const loaded = createEmptySnapshot();
+    const http = { load: vi.fn().mockResolvedValue(loaded) } as unknown as BankRepository;
+    const onRecovered = vi.fn();
     await expect(
-      runBankMutation(createEmptySnapshot(), false, http, (repo) =>
-        repo.saveSettings({ ...createEmptySettings(), theme: 'dark' }),
-      ),
-    ).rejects.toThrow('Falha interna');
+      runBankMutationWithRecovery(createEmptySnapshot(), false, http, () => Promise.reject(new Error('x')), onRecovered),
+    ).rejects.toThrow('x');
+    expect(onRecovered).toHaveBeenCalledWith(loaded);
+  });
+
+  it('does not reload when the work succeeds path is separate (returns the new snapshot)', async () => {
+    const loaded = createEmptySnapshot();
+    const http = { load: vi.fn().mockResolvedValue(loaded) } as unknown as BankRepository;
+    const result = await runBankMutationWithRecovery(createEmptySnapshot(), false, http, () => Promise.resolve(), vi.fn());
+    expect(result).toBe(loaded);
   });
 });

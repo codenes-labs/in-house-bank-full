@@ -5,6 +5,7 @@ import {
 import { APP_DATA_BACKUP_VERSION, type AppDataBackup } from '../domain/models/app-data-backup';
 import { snapshotFromBackup, type BankSnapshot } from '../repositories/bank-repository';
 import { buildDemoCashBoxes, DEMO_CASH_BOX_IDS } from './demo-cash-box-data';
+import { buildDemoIncomeAssistantConfig } from './demo-income-assistant-data';
 import { buildDemoInstallmentPlansAndInstallments } from './demo-installment-data';
 
 /** Snapshot fictício da demo — fonte no código; não depende de linhas gravadas no Neon. */
@@ -33,6 +34,7 @@ export function createDemoAppBackup(): AppDataBackup {
       cdiAnnualPercent: 13.15,
       milestonesCents: [100_000, 500_000, 1_000_000],
       freeBalanceCents: finance.freeBalanceCents,
+      incomeAssistant: buildDemoIncomeAssistantConfig(),
       ...demoPresentationCarneTexts(),
       ...demoPresentationInstallmentDefaults(),
     },

@@ -1,16 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
 import {
   computeSalarySplit,
   formatLandingReais,
   SALARY_SPLIT_STRATEGIES,
   type SalarySplitStrategyId,
 } from '../../domain/landing/salary-split-strategies';
-import {
-  PUBLIC_ASSISTANT_SIMULATOR_ACCOUNT_CTA,
-  PUBLIC_ASSISTANT_SIMULATOR_FOOTNOTE,
-} from '../../domain/navigation/public-tool-page-copy';
+import { PUBLIC_ASSISTANT_SIMULATOR_FOOTNOTE } from '../../domain/navigation/public-tool-page-copy';
 import { LandingReveal } from './landing-reveal';
 import { SelectInput, TextInput, cx } from '../ui';
 
@@ -112,13 +107,6 @@ export function SalaryAssistantSimulator({ standalone = false }: { standalone?: 
 
         <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <span className="text-xs text-muted-foreground">{PUBLIC_ASSISTANT_SIMULATOR_FOOTNOTE}</span>
-          <Link
-            to="/entrar"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-          >
-            {PUBLIC_ASSISTANT_SIMULATOR_ACCOUNT_CTA}
-            <ChevronRight className="size-3.5" aria-hidden />
-          </Link>
         </div>
       </div>
   );

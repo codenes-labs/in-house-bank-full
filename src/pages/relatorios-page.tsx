@@ -4,6 +4,7 @@ import {
   ArrowUpFromLine,
   ChartColumn,
   CircleDollarSign,
+  PieChart,
   PiggyBank,
   WalletCards,
 } from 'lucide-react';
@@ -11,6 +12,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Card } from '../components/ui';
 import { EXTRATO_KIND_OPTIONS, ExtratoKind } from '../domain/ledger/extrato-kind';
 import { relatoriosExtratoNavTo } from '../domain/navigation/logged-shell-nav';
+import { ASSISTANT_REPORT_LABEL, ASSISTANT_REPORT_ROUTE } from '../domain/navigation/assistant-nav-label';
 
 const EXTRATO_HUB_ICONS: Record<ExtratoKind, LucideIcon> = {
   [ExtratoKind.Payables]: ArrowDownToLine,
@@ -37,6 +39,12 @@ const extratoItems = EXTRATO_KIND_OPTIONS.map((option) => ({
 
 const hubItems = [
   ...extratoItems,
+  {
+    to: ASSISTANT_REPORT_ROUTE,
+    label: ASSISTANT_REPORT_LABEL,
+    description: 'Histórico das divisões de renda do Assistente financeiro.',
+    icon: PieChart,
+  },
   {
     to: '/relatorios/resumo',
     label: 'Resumo',

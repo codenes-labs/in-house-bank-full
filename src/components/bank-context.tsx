@@ -7,9 +7,12 @@ import type { FreeBalanceWithdrawal } from '../domain/models/free-balance-withdr
 import type { Installment } from '../domain/models/installment';
 import type { InstallmentPlan } from '../domain/models/installment-plan';
 import type { Settings } from '../domain/models/settings';
+import type { IncomeAssistantConfig } from '../domain/income-assistant/income-assistant-config';
+import type { IncomeSplitOperations } from '../domain/income-assistant/build-income-split-operations';
 import type { GeneratedInstallmentPlanBundle } from '../domain/quick-generator/create-installment-plan-from-generator';
 import { createEmptySnapshot, type BankSnapshot } from '../repositories/bank-repository';
-import { runBankMutation } from './bank-context-run';
+import { runBankMutation, runBankMutationWithRecovery } from './bank-context-run';
+import { applyIncomeSplitWrites } from '../domain/income-assistant/apply-income-split-writes';
 import { createHttpBankRepository } from '../repositories/http-bank-repository';
 import type { BankRepository } from '../repositories/bank-repository';
 import { useAuth } from './auth-context';
@@ -32,6 +35,8 @@ interface BankContextValue {
   saveFreeBalanceDeposit: (deposit: FreeBalanceDeposit, settings: Settings) => Promise<void>;
   saveFreeBalanceWithdrawal: (withdrawal: FreeBalanceWithdrawal, settings: Settings) => Promise<void>;
   importBackup: (backup: AppDataBackup) => Promise<void>;
+  /** Registra a divisão da renda: log primeiro (evita duplicar), depois Saldo livre e aportes. */
+  applyIncomeSplit: (config: IncomeAssistantConfig, operations: IncomeSplitOperations) => Promise<void>;
 }
 
 const BankContext = createContext<BankContextValue | null>(null);
@@ -116,6 +121,20 @@ export function BankProvider({ children }: { children: ReactNode }) {
       saveFreeBalanceWithdrawal: (withdrawal, settings) =>
         run((repo) => repo.saveFreeBalanceWithdrawal(withdrawal, settings)),
       importBackup: (backup) => run((repo) => repo.importBackup(backup)),
+      applyIncomeSplit: async (config, operations) => {
+        if (!repository) {
+          throw new Error('Entre na conta para salvar.');
+        }
+        setSnapshot(
+          await runBankMutationWithRecovery(
+            snapshot,
+            isDemo,
+            repository,
+            (repo) => applyIncomeSplitWrites(repo, snapshot.settings, config, operations),
+            setSnapshot,
+          ),
+        );
+      },
     };
   }, [error, isDemo, ready, snapshot, userId]);
 

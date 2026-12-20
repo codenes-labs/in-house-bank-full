@@ -9,7 +9,7 @@ export const PUBLIC_TOOL_PAGE_COPY: Record<PublicToolId, PublicToolPageCopy> = {
   organizador: {
     title: 'Assistente financeiro',
     lead:
-      'Prévia gratuita: veja como distribuir sua renda entre compromissos, lazer e reservas. Nenhum dado é salvo nesta página. O assistente completo na conta será liberado em breve.',
+      'Prévia gratuita: veja como distribuir sua renda entre compromissos, lazer e reservas. Nenhum dado é salvo nesta página. O assistente completo já está disponível dentro da conta.',
   },
   'gerar-carne': {
     title: 'Gerador de parcelas',
@@ -19,4 +19,3 @@ export const PUBLIC_TOOL_PAGE_COPY: Record<PublicToolId, PublicToolPageCopy> = {
 };
 
 export const PUBLIC_ASSISTANT_SIMULATOR_FOOTNOTE = 'Prévia local — sem sincronização com a conta.';
-export const PUBLIC_ASSISTANT_SIMULATOR_ACCOUNT_CTA = 'Entrar na conta';

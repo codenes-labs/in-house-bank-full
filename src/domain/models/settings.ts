@@ -2,6 +2,7 @@ import {
   DefaultInterestType,
   type DefaultInterestType as DefaultInterestTypeValue,
 } from '../enums/default-interest-type';
+import type { IncomeAssistantConfig } from '../income-assistant/income-assistant-config';
 import type { ThemeMode } from '../theme/theme-mode';
 import { DEFAULT_WHATSAPP_MESSAGE } from '../whatsapp/default-whatsapp-message';
 
@@ -23,6 +24,8 @@ export interface Settings {
   responsibilityTerm?: string;
   whatsappMessageTemplate?: string;
   logoDataUrl?: string;
+  /** Assistente financeiro: destinos por objetivo, objetivo personalizado e histórico de divisões. */
+  incomeAssistant?: IncomeAssistantConfig;
 }
 
 export function createEmptySettings(): Settings {

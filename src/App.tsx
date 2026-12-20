@@ -6,6 +6,7 @@ import { ChangePasswordPage } from './pages/change-password-page';
 import { CashBoxDetailPage } from './pages/cash-box-detail-page';
 import { CashBoxesPage } from './pages/cash-boxes-page';
 import { ExtratoPage } from './pages/extrato-page';
+import { IncomeSplitReportPage } from './pages/income-split-report-page';
 import { FinancialPage } from './pages/financial-page';
 import { FreeBalancePage } from './pages/free-balance-page';
 import { HomePage } from './pages/home-page';
@@ -24,6 +25,8 @@ import { RelatoriosLayout } from './pages/relatorios-layout';
 import { RelatoriosPage } from './pages/relatorios-page';
 import { ReportsPage } from './pages/reports-page';
 import { SettingsAccountPage } from './pages/settings/settings-account-page';
+import { AssistantPage } from './pages/assistant-page';
+import { SettingsAssistantPage } from './pages/settings/settings-assistant-page';
 import { SettingsBackupPage } from './pages/settings/settings-backup-page';
 import { SettingsFinancialPage } from './pages/settings/settings-financial-page';
 import { SettingsGeneralPage } from './pages/settings/settings-general-page';
@@ -108,6 +111,7 @@ export default function App() {
       <Route element={<PrivateRoutes />}>
         <Route path="/inicio" element={<HomePage />} />
         <Route path="/patrimonio" element={<PatrimonioPage />} />
+        <Route path="/assistente" element={<AssistantPage />} />
         <Route path="/parcelamentos" element={<InstallmentsPage />} />
         <Route path="/parcelamentos/novo" element={<NewInstallmentPage />} />
         <Route path="/parcelamentos/:planId" element={<PlanDetailPage />} />
@@ -120,6 +124,7 @@ export default function App() {
           <Route element={<RelatoriosLayout />}>
             <Route path="extrato" element={<ExtratoPage />} />
             <Route path="parcelamento" element={<ExtratoPage />} />
+            <Route path="divisoes" element={<IncomeSplitReportPage />} />
             <Route path="resumo" element={<ReportsPage />} />
           </Route>
         </Route>
@@ -129,6 +134,7 @@ export default function App() {
             <Route path="usuario" element={<SettingsUserPage />} />
             <Route path="conta" element={<SettingsAccountPage />} />
             <Route path="parcelamentos" element={<SettingsInstallmentsPage />} />
+            <Route path="assistente" element={<SettingsAssistantPage />} />
             <Route path="financeiro" element={<SettingsFinancialPage />} />
             <Route path="gerais" element={<SettingsGeneralPage />} />
             <Route path="backup" element={<SettingsBackupPage />} />

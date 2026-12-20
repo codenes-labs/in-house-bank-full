@@ -57,6 +57,7 @@ export const schemaStatements = [
     logo_data_url text,
     updated_at timestamptz not null default now()
   )`,
+  `alter table public.settings add column if not exists income_assistant jsonb not null default '{}'::jsonb`,
   `create table if not exists public.installment_plans (
     id uuid primary key,
     user_id uuid not null references public.users (id) on delete cascade,

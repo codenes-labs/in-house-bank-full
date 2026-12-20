@@ -6,6 +6,7 @@ import type { FreeBalanceWithdrawal } from '../domain/models/free-balance-withdr
 import type { Installment } from '../domain/models/installment';
 import type { InstallmentPlan } from '../domain/models/installment-plan';
 import type { Settings } from '../domain/models/settings';
+import { parseIncomeAssistantConfig } from '../domain/income-assistant/income-assistant-config';
 import { parseStoredThemeMode } from '../domain/theme/theme-mode';
 
 export type Row = Record<string, unknown>;
@@ -55,6 +56,7 @@ export function mapSettings(row: Row): Settings {
     responsibilityTerm: optionalText(row['responsibility_term']),
     whatsappMessageTemplate: optionalText(row['whatsapp_message_template']),
     logoDataUrl: optionalText(row['logo_data_url']),
+    incomeAssistant: parseIncomeAssistantConfig(row['income_assistant']),
   };
 }
 
