@@ -54,6 +54,8 @@ export function buildLedger(input: BuildLedgerInput): LedgerLine[] {
       amountCents: movement.amountCents,
       direction: isDeposit ? LedgerDirection.In : LedgerDirection.Out,
       kind: ExtratoKind.CashBox,
+      cashBoxId: movement.cashBoxId,
+      cashBoxName,
       recordedAt: movement.recordedAt,
     });
   }

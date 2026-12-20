@@ -58,6 +58,10 @@ describe('buildLedger', () => {
       freeBalanceWithdrawals: [],
     });
     expect(lines.map((line) => line.label)).toEqual(['Resgate de Reserva', 'Aporte em Reserva']);
+    expect(lines.map((line) => [line.cashBoxId, line.cashBoxName])).toEqual([
+      ['c1', 'Reserva'],
+      ['c1', 'Reserva'],
+    ]);
   });
 
   it('includes free balance deposits with note as label', () => {
