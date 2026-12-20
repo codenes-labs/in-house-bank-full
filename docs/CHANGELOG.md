@@ -6,13 +6,21 @@ Marcos do produto In House Bank. Atualize **neste arquivo** e em `src/domain/doc
 
 ### Adicionado
 
+- Extrato de **Parcelamento** (SPEC-16): filtro de status (Todos, Pendentes, Quitados, Atrasados; atrasados no topo em Pendentes) e total de parcelamentos registrados no período.
 - Ativar/inativar cadastro de empresa e demo no holding (SPEC-20); login bloqueado com orientação de contato.
 - Extrato de **Parcelamento** (SPEC-16): resumo do período, histórico por mês e **Baixar extrato** (PDF), alinhado a Caixinha/Saldo livre.
 - Cadastro em `/cadastro` (SPEC-15): ligado por padrão no dev local; produção desligada até `AUTH_SIGN_UP_ENABLED=true` no Worker.
 - Holding (SPEC-17, SPEC-18): admin lista contas, permissões de acesso e cadastra empresas (`/holding/empresas`, `/holding/empresas/novo`); `GET`/`POST`/`PATCH` em `/api/holding/companies`.
 
+### Alterado
+
+- PDF do extrato de **Parcelamento** (SPEC-16): totais (Todos: total + recebido/pendente/em atraso; filtro: só o total do grupo), coluna Status com selo colorido, valores sem `+`, azul da marca no lugar do verde, cabeçalho sem sobreposição e paginação sem cortar linhas. Outros extratos inalterados.
+- Extrato de **Parcelamento** (SPEC-16): os cards de resumo da tela ficam sempre completos (Total do período em destaque, Recebido, Pendente, Em atraso e Parcelamentos registrados), iguais em qualquer filtro e batendo com o PDF de Todos; o filtro de status muda só a lista e o PDF, e o card do status escolhido ganha realce. Visual mais limpo (cards de mesma altura, indicadores de cor, títulos de mês discretos). PDF sem o texto "(não movimenta dinheiro real)" no rodapé.
+- Extrato de Parcelamento agora em `/relatorios/parcelamento` (a URL antiga redireciona).
+
 ### Corrigido
 
+- Extrato de Parcelamento: selo de status e valor alinhados em todas as linhas do histórico.
 - Postgres local (`pg-neon-compat`): transação devolve linhas de cada query — corrige `GET /api/bank` 500 após salvar tema/configurações.
 
 ### Corrigido
