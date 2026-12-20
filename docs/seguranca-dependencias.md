@@ -10,7 +10,7 @@ npm audit --audit-level=moderate
 
 | Severidade | Origem | Nota |
 | --- | --- | --- |
-| critical / high | `html2pdf.js` → `jspdf` → `dompurify` | Corrigir com `npm audit fix --force` pode exigir breaking change em `html2pdf.js` — avaliar upgrade em sprint dedicada. |
+| — | `html2pdf.js` → `jspdf` → `dompurify` | Dependência removida (o PDF do saldo livre agora usa `pdf-lib`); o alerta antigo deixou de valer. |
 
 Auth e API: preferir `JWT_SECRET` forte, HTTPS em produção, e proteções conforme **SPEC-13** (rate limit e-mail/IP, Turnstile opcional, TOTP em Configurações → Usuário).
 

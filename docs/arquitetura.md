@@ -4,7 +4,7 @@ App web responsivo para controlar empréstimos e compras parceladas com o própr
 
 ## Stack
 
-React, Vite, TypeScript, Tailwind, Vitest, Neon (`@neondatabase/serverless`), JWT (HS256). PDF gerado no cliente: **pdf-lib** (carnê e extratos de caixinha, saldo livre e parcelamento) (a dependência `html2pdf.js` ficou sem uso); utilitários em `src/pdf/` (`pdf-draw`, `wrap-pdf-text`, `embed-data-url-image`). QR Pix via `qrcode`.
+React, Vite, TypeScript, Tailwind, Vitest, Neon (`@neondatabase/serverless`), JWT (HS256). PDF gerado no cliente: **pdf-lib** (carnê e extratos de caixinha, saldo livre e parcelamento); utilitários em `src/pdf/` (`pdf-draw`, `wrap-pdf-text`, `embed-data-url-image`). QR Pix via `qrcode`.
 
 ## Produção
 
