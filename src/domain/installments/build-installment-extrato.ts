@@ -18,12 +18,6 @@ export interface InstallmentExtratoLine {
   status: InstallmentStatus;
 }
 
-export interface InstallmentExtratoMetrics {
-  paidCount: number;
-  receivedTotalCents: number;
-  overdueCount: number;
-}
-
 export interface InstallmentExtratoMonthGroup {
   yearMonth: string;
   label: string;
@@ -79,27 +73,6 @@ export function buildInstallmentExtratoLines(input: BuildInstallmentExtratoInput
   }
 
   return lines.sort(compareInstallmentExtratoNewestFirst);
-}
-
-export function computeInstallmentExtratoMetrics(
-  installments: readonly Installment[],
-  range: InstallmentDueDateRange,
-  lines: readonly InstallmentExtratoLine[],
-): InstallmentExtratoMetrics {
-  let paidCount = 0;
-  let receivedTotalCents = 0;
-
-  for (const installment of installments) {
-    if (!installment.paidDate || !installmentDueDateInRange(installment.paidDate, range)) {
-      continue;
-    }
-    paidCount += 1;
-    receivedTotalCents += installment.amountCents;
-  }
-
-  const overdueCount = lines.filter((line) => line.status === InstallmentStatus.Overdue).length;
-
-  return { paidCount, receivedTotalCents, overdueCount };
 }
 
 function compareInstallmentExtratoNewestFirst(

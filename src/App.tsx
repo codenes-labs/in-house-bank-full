@@ -119,6 +119,7 @@ export default function App() {
           <Route index element={<RelatoriosPage />} />
           <Route element={<RelatoriosLayout />}>
             <Route path="extrato" element={<ExtratoPage />} />
+            <Route path="parcelamento" element={<ExtratoPage />} />
             <Route path="resumo" element={<ReportsPage />} />
           </Route>
         </Route>
@@ -141,7 +142,7 @@ export default function App() {
         <Route path="/mais" element={<Navigate to="/patrimonio" replace />} />
         <Route path="/a-receber" element={<Navigate to="/relatorios/extrato?tipo=RECEIVABLES" replace />} />
         <Route path="/a-pagar" element={<Navigate to="/relatorios/extrato?tipo=PAYABLES" replace />} />
-        <Route path="/extrato" element={<Navigate to="/relatorios/extrato" replace />} />
+        <Route path="/extrato" element={<Navigate to="/relatorios/parcelamento" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

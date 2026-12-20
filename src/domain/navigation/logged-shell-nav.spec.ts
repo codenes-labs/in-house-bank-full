@@ -10,7 +10,7 @@ import {
 
 describe('logged-shell-nav', () => {
   it('builds extrato routes from kind', () => {
-    expect(relatoriosExtratoNavTo(ExtratoKind.Installments)).toBe('/relatorios/extrato');
+    expect(relatoriosExtratoNavTo(ExtratoKind.Installments)).toBe('/relatorios/parcelamento');
     expect(relatoriosExtratoNavTo(ExtratoKind.Payables)).toBe('/relatorios/extrato?tipo=PAYABLES');
   });
 
@@ -26,14 +26,18 @@ describe('logged-shell-nav', () => {
 
   it('marks active sidebar item from pathname and search', () => {
     expect(
-      isRelatoriosExtratoNavActive('/relatorios/extrato', '', '/relatorios/extrato'),
+      isRelatoriosExtratoNavActive('/relatorios/parcelamento', '', '/relatorios/parcelamento'),
     ).toBe(true);
+    expect(
+      isRelatoriosExtratoNavActive('/relatorios/parcelamento', '', '/relatorios/extrato?tipo=CASH_BOX'),
+    ).toBe(false);
     expect(
       isRelatoriosExtratoNavActive('/relatorios/extrato', '?tipo=CASH_BOX', '/relatorios/extrato?tipo=CASH_BOX'),
     ).toBe(true);
     expect(
-      isRelatoriosExtratoNavActive('/relatorios/extrato', '?tipo=PAYABLES', '/relatorios/extrato'),
+      isRelatoriosExtratoNavActive('/relatorios/extrato', '?tipo=PAYABLES', '/relatorios/parcelamento'),
     ).toBe(false);
     expect(relatoriosExtratoNavKind('/relatorios/extrato?tipo=FREE_BALANCE')).toBe(ExtratoKind.FreeBalance);
+    expect(relatoriosExtratoNavKind('/relatorios/parcelamento')).toBe(ExtratoKind.Installments);
   });
 });

@@ -4,6 +4,7 @@ import { HOLDING_ADMIN_EMAIL } from './holding-admin';
 import {
   categoryCheckState,
   DEFAULT_COMPANY_MENU_ACCESS,
+  isRouteEnabled,
   MenuAccessCategory,
   menuAccessForAccount,
   normalizeCompanyMenuAccess,
@@ -12,6 +13,11 @@ import {
 import { menuAccessRoutesCatalog } from '../navigation/menu-access-catalog';
 
 describe('company-menu-access', () => {
+  it('keeps a stored block on the old extrato route for the parcelamento route', () => {
+    expect(isRouteEnabled({ routes: { '/relatorios/extrato': false } }, '/relatorios/parcelamento')).toBe(false);
+    expect(isRouteEnabled({ routes: {} }, '/relatorios/parcelamento')).toBe(true);
+  });
+
   it('uses default all on except holding routes', () => {
     expect(DEFAULT_COMPANY_MENU_ACCESS.routes['/holding/empresas']).toBe(false);
     expect(DEFAULT_COMPANY_MENU_ACCESS.routes['/financeiro']).toBe(true);

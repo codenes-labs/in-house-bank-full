@@ -99,7 +99,8 @@ export function categoryCheckState(access: CompanyMenuAccess, category: MenuAcce
 export function isRouteEnabled(access: CompanyMenuAccess, route: string): boolean {
   const defaults = DEFAULT_COMPANY_MENU_ACCESS.routes;
   const fallback = defaults[route] ?? true;
-  return access.routes[route] ?? fallback;
+  const legacy = route === '/relatorios/parcelamento' ? access.routes['/relatorios/extrato'] : undefined;
+  return access.routes[route] ?? legacy ?? fallback;
 }
 
 export function setCategoryRoutes(

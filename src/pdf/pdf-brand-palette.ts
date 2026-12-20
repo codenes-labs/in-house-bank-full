@@ -17,6 +17,8 @@ export const PDF_PALETTE = {
   white: pdfHex('#FFFFFF'),
   pixCode: pdfHex('#334155'),
   stubDivider: pdfHex('#A7F3D0'),
+  statusPending: pdfHex('#B45309'),
+  statusPendingSoft: pdfHex('#FEF3C7'),
   danger: pdfHex('#B91C1C'),
   dangerSoft: pdfHex('#FEE2E2'),
 } as const;

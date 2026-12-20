@@ -20,9 +20,11 @@ export interface ShellNavGroup {
   items: ShellNavItem[];
 }
 
+export const RELATORIOS_PARCELAMENTO_PATH = '/relatorios/parcelamento';
+
 export function relatoriosExtratoNavTo(kind: ExtratoKind): string {
   if (kind === ExtratoKind.Installments) {
-    return '/relatorios/extrato';
+    return RELATORIOS_PARCELAMENTO_PATH;
   }
   return `/relatorios/extrato?tipo=${encodeURIComponent(kind)}`;
 }
@@ -121,6 +123,9 @@ export const PATRIMONIO_ROUTE_PREFIXES = ['/patrimonio', '/financeiro', '/caixin
 export const RELATORIOS_ROUTE_PREFIXES = ['/relatorios'] as const;
 
 export function relatoriosExtratoNavKind(navTo: string): ExtratoKind | null {
+  if (navTo === RELATORIOS_PARCELAMENTO_PATH) {
+    return ExtratoKind.Installments;
+  }
   if (!navTo.startsWith('/relatorios/extrato')) {
     return null;
   }
@@ -133,10 +138,13 @@ export function relatoriosExtratoNavKind(navTo: string): ExtratoKind | null {
 }
 
 export function isRelatoriosExtratoNavActive(pathname: string, search: string, navTo: string): boolean {
+  const targetKind = relatoriosExtratoNavKind(navTo);
+  if (pathname === RELATORIOS_PARCELAMENTO_PATH) {
+    return targetKind === ExtratoKind.Installments;
+  }
   if (pathname !== '/relatorios/extrato') {
     return false;
   }
-  const targetKind = relatoriosExtratoNavKind(navTo);
   const currentTipo = new URLSearchParams(search).get('tipo');
   const currentKind = parseExtratoKindFromSearch(currentTipo);
   return targetKind !== null && currentKind === targetKind;

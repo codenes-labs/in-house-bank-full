@@ -9,7 +9,7 @@ export type MenuAccessRouteEntry = {
 };
 
 const EXTRATO_ROUTE_ENTRIES: MenuAccessRouteEntry[] = [
-  { to: '/relatorios/extrato', label: 'Parcelamento', category: 'relatorios' },
+  { to: '/relatorios/parcelamento', label: 'Parcelamento', category: 'relatorios' },
   {
     to: `/relatorios/extrato?tipo=${ExtratoKind.Payables}`,
     label: 'Contas a pagar',

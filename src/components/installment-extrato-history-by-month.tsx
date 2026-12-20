@@ -26,7 +26,7 @@ export function InstallmentExtratoHistoryByMonth({ groups }: { groups: Installme
     <div className="grid min-w-0 gap-4">
       {groups.map((group) => (
         <section key={group.yearMonth} className="grid min-w-0 gap-2">
-          <h2 className="font-semibold">{group.label}</h2>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.label}</h3>
           <FinanceMovementList>
             {group.lines.map((line) => {
               const tone = statusTone(line.status);
@@ -34,7 +34,7 @@ export function InstallmentExtratoHistoryByMonth({ groups }: { groups: Installme
                 <li key={line.id} className="min-w-0">
                   <Link
                     to={`/parcelamentos/${line.planId}`}
-                    className="grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-3"
+                    className="grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_6rem_6.5rem] items-center gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55 sm:grid-cols-[minmax(0,1fr)_6.5rem_8rem] sm:gap-3"
                   >
                     <div className="min-w-0 overflow-hidden">
                       <p className="truncate text-sm font-medium leading-snug text-foreground">
@@ -46,10 +46,10 @@ export function InstallmentExtratoHistoryByMonth({ groups }: { groups: Installme
                         Venc. {formatCalendarDateBr(line.dueDate)}
                       </p>
                     </div>
-                    <span className="flex shrink-0 justify-end sm:justify-center">
-                      <StatusPill label={installmentStatusLabel(line.status)} tone={tone} />
+                    <span className="flex shrink-0 justify-center">
+                      <StatusPill label={installmentStatusLabel(line.status)} tone={tone} className="w-full" />
                     </span>
-                    <p className="shrink-0 text-right text-sm font-semibold tabular-nums text-primary sm:text-base">
+                    <p className="shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-primary sm:text-base">
                       {money(line.amountCents)}
                     </p>
                   </Link>

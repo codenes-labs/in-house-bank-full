@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/auth-context';
 import { useBank } from '../components/bank-context';
 import { DueDateRangePicker } from '../components/due-date-range-picker';
@@ -8,16 +8,22 @@ import { InstallmentExtratoHistoryByMonth } from '../components/installment-extr
 import { InstallmentExtratoSummary } from '../components/installment-extrato-summary';
 import { LedgerHistoryByMonth } from '../components/ledger-history-by-month';
 import { DownloadPdfActionButton } from '../components/standard-action-buttons';
-import { Button, Card, EmptyState } from '../components/ui';
+import { Button, Card, EmptyState, SelectInput } from '../components/ui';
 import { calendarMonthRangeForDate } from '../domain/calendar/calendar-month-range';
 import { demoExtratoDefaultPeriod } from '../domain/demo/demo-finance-history-period';
 import { effectiveTodayForPresentation } from '../domain/demo/demo-presentation-reference-date';
 import {
   buildInstallmentExtratoLines,
-  computeInstallmentExtratoMetrics,
-  groupInstallmentExtratoByMonth,
 } from '../domain/installments/build-installment-extrato';
-import { installmentExtratoToLedgerLines } from '../domain/installments/installment-extrato-to-ledger-lines';
+import {
+  countInstallmentPlansRegisteredInRange,
+  filterInstallmentExtratoLines,
+  groupInstallmentExtratoByStatusFilter,
+  INSTALLMENT_EXTRATO_STATUS_FILTER_OPTIONS,
+  InstallmentExtratoStatusFilter,
+  parseInstallmentExtratoStatusFilter,
+} from '../domain/installments/filter-installment-extrato';
+import { summarizeInstallmentExtrato } from '../domain/installments/summarize-installment-extrato';
 import {
   formatInstallmentDueDateRangeLabel,
   type InstallmentDueDateRange,
@@ -37,7 +43,9 @@ import { buildInstallmentExtratoPdfFilename } from '../domain/pdf/build-installm
 import { downloadPdfBytes } from '../pdf/download-pdf-bytes';
 import { generateCashBoxExtratoPdf } from '../pdf/generate-cash-box-extrato-pdf';
 import { generateFreeBalanceExtratoPdf } from '../pdf/generate-free-balance-extrato-pdf';
+import { generateInstallmentExtratoPdf } from '../pdf/generate-installment-extrato-pdf';
 import { resolveExtratoPdfSettings } from '../pdf/resolve-extrato-pdf-settings';
+import { RELATORIOS_PARCELAMENTO_PATH } from '../domain/navigation/logged-shell-nav';
 
 type LedgerPeriodExtratoKind = typeof ExtratoKind.CashBox | typeof ExtratoKind.FreeBalance;
 type PeriodExtratoKind = LedgerPeriodExtratoKind | typeof ExtratoKind.Installments;
@@ -75,15 +83,25 @@ function usesPeriodFilter(kind: ExtratoKindValue): kind is PeriodExtratoKind {
 }
 
 export function ExtratoPage() {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const onParcelamentoPath = location.pathname === RELATORIOS_PARCELAMENTO_PATH;
+  const kind = onParcelamentoPath ? ExtratoKind.Installments : parseExtratoKind(searchParams.get('tipo'));
+  if (!onParcelamentoPath && kind === ExtratoKind.Installments) {
+    return <Navigate to={RELATORIOS_PARCELAMENTO_PATH} replace />;
+  }
+  return <ExtratoContent kind={kind} />;
+}
+
+function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
   const auth = useAuth();
   const bank = useBank();
-  const [searchParams] = useSearchParams();
-  const kind = parseExtratoKind(searchParams.get('tipo'));
   const isDemo = auth.session?.user.isDemo ?? false;
   const today = effectiveTodayForPresentation(isDemo);
   const periodFilter = usesPeriodFilter(kind);
   const [customRange, setCustomRange] = useState<InstallmentDueDateRange | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<InstallmentExtratoStatusFilter>(InstallmentExtratoStatusFilter.All);
 
   const ledgerLinesForKind = useMemo(() => {
     const ledger = buildLedger({
@@ -125,12 +143,15 @@ export function ExtratoPage() {
       range: activeRange,
       today,
     });
+    const visibleLines = filterInstallmentExtratoLines(lines, statusFilter);
     return {
-      lines,
-      metrics: computeInstallmentExtratoMetrics(bank.snapshot.installments, activeRange, lines),
-      groups: groupInstallmentExtratoByMonth(lines),
+      lines: visibleLines,
+      registeredPlansCount: countInstallmentPlansRegisteredInRange(bank.snapshot.installmentPlans, activeRange),
+      groups: groupInstallmentExtratoByStatusFilter(visibleLines, statusFilter),
+      summary: summarizeInstallmentExtrato(visibleLines, statusFilter),
+      periodSummary: summarizeInstallmentExtrato(lines, InstallmentExtratoStatusFilter.All),
     };
-  }, [activeRange, bank.snapshot.installmentPlans, bank.snapshot.installments, kind, today]);
+  }, [activeRange, bank.snapshot.installmentPlans, bank.snapshot.installments, kind, statusFilter, today]);
 
   const lines = useMemo(() => {
     if (kind === ExtratoKind.Installments) {
@@ -170,10 +191,13 @@ export function ExtratoPage() {
               issuedAt: new Date(),
             })
           : kind === ExtratoKind.Installments
-            ? await generateCashBoxExtratoPdf({
-                title: extratoKindLabel(kind),
+            ? await generateInstallmentExtratoPdf({
                 period: activeRange,
-                lines: installmentExtratoToLedgerLines(installmentExtrato?.lines ?? []),
+                statusFilterLabel:
+                  INSTALLMENT_EXTRATO_STATUS_FILTER_OPTIONS.find((option) => option.value === statusFilter)?.label ??
+                  'Todos',
+                groups: installmentExtrato?.groups ?? [],
+                summary: installmentExtrato?.summary ?? summarizeInstallmentExtrato([], statusFilter),
                 settings: pdfSettings,
               })
             : await generateCashBoxExtratoPdf({
@@ -209,6 +233,20 @@ export function ExtratoPage() {
                   ariaLabel={`Período do extrato de ${extratoKindLabel(kind).toLowerCase()}`}
                 />
               </FilterField>
+              {kind === ExtratoKind.Installments ? (
+                <FilterField label="Status" className="w-full sm:max-w-[12rem]">
+                  <SelectInput
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(parseInstallmentExtratoStatusFilter(event.target.value))}
+                  >
+                    {INSTALLMENT_EXTRATO_STATUS_FILTER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </SelectInput>
+                </FilterField>
+              ) : null}
               <DownloadPdfActionButton
                 label="Baixar extrato"
                 busy={pdfBusy}
@@ -232,7 +270,11 @@ export function ExtratoPage() {
       </div>
       {kind === ExtratoKind.Installments ? (
         <>
-          {installmentExtrato ? <InstallmentExtratoSummary metrics={installmentExtrato.metrics} /> : null}
+          {installmentExtrato ? <InstallmentExtratoSummary
+              summary={installmentExtrato.periodSummary}
+              statusFilter={statusFilter}
+              registeredPlansCount={installmentExtrato.registeredPlansCount}
+            /> : null}
           <Card className="grid min-w-0 gap-3 overflow-hidden">
             <h2 className="font-semibold">Histórico</h2>
             {installmentExtrato && installmentExtrato.lines.length > 0 ? (

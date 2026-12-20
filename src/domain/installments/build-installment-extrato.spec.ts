@@ -5,7 +5,6 @@ import type { Installment } from '../models/installment';
 import type { InstallmentPlan } from '../models/installment-plan';
 import {
   buildInstallmentExtratoLines,
-  computeInstallmentExtratoMetrics,
   installmentMatchesExtratoRange,
 } from './build-installment-extrato';
 
@@ -69,25 +68,5 @@ describe('buildInstallmentExtratoLines', () => {
     expect(lines[0]?.status).toBe(InstallmentStatus.Paid);
     expect(lines[0]?.borrowerName).toBe('Maria');
     expect(lines[0]?.planReference).toBe('REF-A');
-  });
-});
-
-describe('computeInstallmentExtratoMetrics', () => {
-  it('counts paid in period and overdue in filtered lines', () => {
-    const installments = [
-      installment({ id: 'a', number: 1, dueDate: '2026-02-01', amountCents: 50_00, paidDate: '2026-02-10' }),
-      installment({ id: 'b', number: 2, dueDate: '2026-02-05', amountCents: 40_00 }),
-    ];
-    const range = { from: '2026-02-01', to: '2026-02-28' };
-    const lines = buildInstallmentExtratoLines({
-      plans: [plan],
-      installments,
-      range,
-      today: '2026-02-20',
-    });
-    const metrics = computeInstallmentExtratoMetrics(installments, range, lines);
-    expect(metrics.paidCount).toBe(1);
-    expect(metrics.receivedTotalCents).toBe(50_00);
-    expect(metrics.overdueCount).toBe(1);
   });
 });

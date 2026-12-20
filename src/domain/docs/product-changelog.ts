@@ -18,6 +18,7 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
       {
         title: 'Adicionado',
         items: [
+          'Extrato de Parcelamento (SPEC-16): filtro de status (Todos, Pendentes, Quitados, Atrasados) e total de parcelamentos registrados no período.',
           'Landing pública com marketing, simulador de renda e ferramentas sem conta (organizador e gerador de parcelas).',
           'Lista de espera pública e painel admin; banner de cookies; política de privacidade em 12 seções (SPEC-22).',
         ],
@@ -27,6 +28,9 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
         items: [
           'Documentação: cabeçalho sticky, rodapé com Início, sumário fixo e menu mobile (SPEC-11).',
           'Rodapé em Ferramentas, Institucional e Legal; confirmação e e-mail duplicado na lista de espera.',
+          'Extrato de Parcelamento passa a ter a URL /relatorios/parcelamento; selo de status e valor alinhados no histórico.',
+          'Extrato de Parcelamento (SPEC-16): resumo sempre completo (total, recebido, pendente, em atraso e parcelamentos registrados), com visual renovado; o filtro de status muda a lista e o PDF.',
+          'PDF do extrato de Parcelamento (SPEC-16): totais por status, coluna Status com selo colorido, visual em azul da marca e paginação sem cortar linhas.',
         ],
       },
     ],
