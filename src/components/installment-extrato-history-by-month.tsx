@@ -34,22 +34,22 @@ export function InstallmentExtratoHistoryByMonth({ groups }: { groups: Installme
                 <li key={line.id} className="min-w-0">
                   <Link
                     to={`/parcelamentos/${line.planId}`}
-                    className="grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_6rem_6.5rem] items-center gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55 sm:grid-cols-[minmax(0,1fr)_6.5rem_8rem] sm:gap-3"
+                    className="grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-x-2 gap-y-1.5 rounded-lg border border-border/70 bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55 sm:grid-cols-[minmax(0,1fr)_6.5rem_8rem] sm:gap-x-3 sm:gap-y-0"
                   >
-                    <div className="min-w-0 overflow-hidden">
+                    <div className="col-start-1 row-span-2 row-start-1 min-w-0 overflow-hidden sm:row-span-1">
                       <p className="truncate text-sm font-medium leading-snug text-foreground">
                         {formatInstallmentOrdinalPt(line.installmentNumber)} · {line.borrowerName}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        Ref. {line.planReference}
-                        <span className="mx-1.5 opacity-50">·</span>
-                        Venc. {formatCalendarDateBr(line.dueDate)}
+                      <p className="mt-0.5 text-xs text-muted-foreground sm:truncate">
+                        <span className="block truncate sm:inline">Ref. {line.planReference}</span>
+                        <span className="mx-1.5 hidden opacity-50 sm:inline">·</span>
+                        <span className="block sm:inline">Venc. {formatCalendarDateBr(line.dueDate)}</span>
                       </p>
                     </div>
-                    <span className="flex shrink-0 justify-center">
+                    <span className="col-start-2 row-start-2 flex shrink-0 justify-center sm:row-start-1">
                       <StatusPill label={installmentStatusLabel(line.status)} tone={tone} className="w-full" />
                     </span>
-                    <p className="shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-primary sm:text-base">
+                    <p className="col-start-2 row-start-1 shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-primary sm:col-start-3 sm:text-base">
                       {money(line.amountCents)}
                     </p>
                   </Link>
