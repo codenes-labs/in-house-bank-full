@@ -6,6 +6,7 @@ Marcos do produto In House Bank. Atualize **neste arquivo** e em `src/domain/doc
 
 ### Adicionado
 
+- Extrato de **Saldo livre** (SPEC-10): filtro **Tipo** (Todos, Entradas, Saídas) e cards Total que entrou, Total que saiu e Saldo líquido do período (sempre completos na tela; o filtro realça o card), no mesmo padrão da Caixinha.
 - Extrato de **Caixinha** (SPEC-10): filtro **Tipo** (Todos, Aportes, Resgates), seletor de **Caixinha** (aparece com 2 ou mais) e cards Total que entrou, Total que saiu e Saldo líquido do período (sempre completos na tela; o filtro realça o card).
 - Extrato de **Parcelamento** (SPEC-16): filtro de status (Todos, Pendentes, Quitados, Atrasados; atrasados no topo em Pendentes) e total de parcelamentos registrados no período.
 - Ativar/inativar cadastro de empresa e demo no holding (SPEC-20); login bloqueado com orientação de contato.
@@ -15,6 +16,7 @@ Marcos do produto In House Bank. Atualize **neste arquivo** e em `src/domain/doc
 
 ### Alterado
 
+- PDF do extrato de **Saldo livre** (SPEC-10): novo visual no padrão da Caixinha e do Parcelamento (azul, coluna Tipo com selo, totais, paginação sem cortar linhas, rodapé com "Página n de N", valores sem R$); nome `extrato-saldo-livre-{tipo}-{de}_{ate}.pdf`. PDFs de Saldo livre e Caixinha não falham mais com emoji ou texto não latino (trocados por `?`); nome da caixinha no arquivo limitado a 40 caracteres. Na lista do extrato, em tela estreita, o nome do movimento quebra de linha em vez de ser cortado.
 - PDF do extrato de **Caixinha** (SPEC-10): novo visual no padrão do Parcelamento (cabeçalho azul-claro, coluna Tipo com selo, totais, paginação sem cortar linhas, rodapé com "Página n de N", valores sem R$). Nome do arquivo: `extrato-caixinha-{tipo}-{caixinha}-{de}_{ate}.pdf`. PDF de Saldo livre inalterado.
 - PDF do extrato de **Parcelamento** (SPEC-16): o nome do arquivo agora inclui o filtro de status, no padrão `extrato-parcelamento-{status}-{de}_{ate}.pdf` (todos, pendentes, quitados, atrasados). No histórico em tela estreita (celular), nome do cliente, referência e vencimento aparecem inteiros: valor e selo ficam à direita, um sobre o outro.
 - PDF do extrato de **Parcelamento** (SPEC-16): totais (Todos: total + recebido/pendente/em atraso; filtro: só o total do grupo), coluna Status com selo colorido, valores sem `+`, azul da marca no lugar do verde, cabeçalho sem sobreposição e paginação sem cortar linhas. Outros extratos inalterados.
