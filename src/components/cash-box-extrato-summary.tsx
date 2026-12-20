@@ -1,6 +1,5 @@
 import { money } from './ui';
 import {
-  CashBoxExtratoTypeFilter,
   type CashBoxExtratoSummary as Summary,
   type CashBoxExtratoTotalItem,
   type CashBoxExtratoTotalKey,
@@ -11,17 +10,6 @@ const DOT_CLASS: Record<CashBoxExtratoTotalKey, string> = {
   out: 'bg-status-pending',
   net: 'bg-primary-foreground',
 };
-
-/** O filtro de tipo escolhido ganha um anel no card correspondente. */
-function isHighlighted(key: CashBoxExtratoTotalKey, filter: CashBoxExtratoTypeFilter): boolean {
-  if (filter === CashBoxExtratoTypeFilter.Deposits) {
-    return key === 'in';
-  }
-  if (filter === CashBoxExtratoTypeFilter.Withdrawals) {
-    return key === 'out';
-  }
-  return false;
-}
 
 function SummaryCard({
   item,
@@ -57,14 +45,15 @@ function SummaryCard({
 
 /**
  * Resumo do período inteiro (filtro Todos), igual em qualquer filtro de tipo.
- * O filtro só muda a lista e o PDF; aqui ele apenas realça o card correspondente.
+ * O filtro só muda a lista e o PDF; aqui ele apenas realça (anel) o card indicado em `highlightedKey`.
+ * Usado nos extratos de Caixinha e de Saldo livre.
  */
 export function CashBoxExtratoSummary({
   summary,
-  typeFilter,
+  highlightedKey,
 }: {
   summary: Summary;
-  typeFilter: CashBoxExtratoTypeFilter;
+  highlightedKey: CashBoxExtratoTotalKey | null;
 }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -72,7 +61,7 @@ export function CashBoxExtratoSummary({
         <SummaryCard
           key={item.key}
           item={item}
-          highlighted={isHighlighted(item.key, typeFilter)}
+          highlighted={item.key === highlightedKey}
           className={item.key === 'net' ? 'col-span-2 lg:col-span-1' : ''}
         />
       ))}

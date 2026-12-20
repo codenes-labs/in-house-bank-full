@@ -47,6 +47,14 @@ export function filterCashBoxExtratoLines(
   });
 }
 
+/** Card que o filtro de tipo realça na tela. */
+export function cashBoxHighlightedKey(typeFilter: CashBoxExtratoTypeFilter): CashBoxExtratoTotalKey | null {
+  if (typeFilter === CashBoxExtratoTypeFilter.Deposits) {
+    return 'in';
+  }
+  return typeFilter === CashBoxExtratoTypeFilter.Withdrawals ? 'out' : null;
+}
+
 export type CashBoxExtratoTotalKey = 'in' | 'out' | 'net';
 
 export interface CashBoxExtratoTotalItem {

@@ -21,6 +21,17 @@ describe('buildCashBoxExtratoPdfFilename', () => {
     );
   });
 
+  it('limita o tamanho do nome da caixinha no arquivo', () => {
+    const name = buildCashBoxExtratoPdfFilename(range, CashBoxExtratoTypeFilter.All, 'a'.repeat(120));
+    expect(name).toBe(`extrato-caixinha-todos-${'a'.repeat(40)}-2026-12-01_2026-12-31.pdf`);
+    expect(name.length).toBeLessThan(100);
+  });
+
+  it('não deixa hífen sobrando ao cortar o nome', () => {
+    const name = buildCashBoxExtratoPdfFilename(range, CashBoxExtratoTypeFilter.All, `${'a'.repeat(39)} b`);
+    expect(name).toContain(`todos-${'a'.repeat(39)}-2026`);
+  });
+
   it('usa "caixinha" quando o nome não tem letras nem números', () => {
     expect(buildCashBoxExtratoPdfFilename(range, CashBoxExtratoTypeFilter.All, '***')).toBe(
       'extrato-caixinha-todos-caixinha-2026-12-01_2026-12-31.pdf',

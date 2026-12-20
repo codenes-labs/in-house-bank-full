@@ -19,6 +19,7 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
         title: 'Adicionado',
         items: [
           'Extrato de Parcelamento (SPEC-16): filtro de status (Todos, Pendentes, Quitados, Atrasados) e total de parcelamentos registrados no período.',
+          'Extrato de Saldo livre (SPEC-10): filtro Tipo (Todos, Entradas, Saídas) e totais de entrada, saída e saldo líquido do período.',
           'Extrato de Caixinha (SPEC-10): filtro Tipo (Todos, Aportes, Resgates), seletor de Caixinha (com 2 ou mais) e totais de entrada, saída e saldo líquido do período.',
           'Landing pública com marketing, simulador de renda e ferramentas sem conta (organizador e gerador de parcelas).',
           'Lista de espera pública e painel admin; banner de cookies; política de privacidade em 12 seções (SPEC-22).',
@@ -32,6 +33,7 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
           'Extrato de Parcelamento passa a ter a URL /relatorios/parcelamento; selo de status e valor alinhados no histórico.',
           'Extrato de Parcelamento (SPEC-16): resumo sempre completo (total, recebido, pendente, em atraso e parcelamentos registrados), com visual renovado; o filtro de status muda a lista e o PDF.',
           'PDF do extrato de Parcelamento (SPEC-16): o nome do arquivo inclui o status do filtro (ex.: extrato-parcelamento-atrasados-…). No histórico em tela estreita, nome, referência e vencimento aparecem inteiros.',
+          'PDF do extrato de Saldo livre (SPEC-10): novo visual azul no padrão da Caixinha, com coluna Tipo, totais e paginação sem cortar linhas; PDFs de Saldo livre e Caixinha aguentam emoji e texto não latino.',
           'PDF do extrato de Caixinha (SPEC-10): novo visual azul, coluna Tipo com selo, totais, paginação sem cortar linhas e nome do arquivo com tipo e caixinha (ex.: extrato-caixinha-aportes-todas-…).',
           'PDF do extrato de Parcelamento (SPEC-16): totais por status, coluna Status com selo colorido, visual em azul da marca e paginação sem cortar linhas.',
         ],

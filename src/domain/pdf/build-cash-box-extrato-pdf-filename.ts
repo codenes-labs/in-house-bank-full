@@ -7,13 +7,17 @@ const TYPE_SLUG: Record<CashBoxExtratoTypeFilter, string> = {
   [CashBoxExtratoTypeFilter.Withdrawals]: 'resgates',
 };
 
+const MAX_BOX_SLUG_LENGTH = 40;
+
 function slugify(text: string): string {
   const slug = text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .slice(0, MAX_BOX_SLUG_LENGTH)
+    .replace(/-+$/g, '');
   return slug || 'caixinha';
 }
 

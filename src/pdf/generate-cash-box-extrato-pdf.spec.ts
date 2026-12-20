@@ -58,3 +58,18 @@ describe('generateCashBoxExtratoPdf', () => {
     expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('%PDF');
   });
 });
+
+describe('generateCashBoxExtratoPdf com texto não latino', () => {
+  it('não falha com emoji e alfabeto não latino no nome da caixinha', async () => {
+    const lines = makeLines(4).map((line) => ({ ...line, cashBoxName: 'Viagem 🚀 日本語' }));
+    const bytes = await generateCashBoxExtratoPdf({
+      period: { from: '2026-12-01', to: '2026-12-31' },
+      typeFilterLabel: 'Todos',
+      cashBoxLabel: '日本語 🚀',
+      groups: groupLedgerLinesByMonth(lines),
+      summary: summarizeCashBoxExtrato(lines, CASH_BOX_EXTRATO_TYPE_FILTER_OPTIONS[0].value),
+      settings: { businessName: 'Empresa 🚀' },
+    });
+    expect(String.fromCharCode(...bytes.slice(0, 4))).toBe('%PDF');
+  });
+});

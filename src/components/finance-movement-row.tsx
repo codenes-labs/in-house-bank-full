@@ -77,7 +77,7 @@ export function FinanceMovementRow({
         )}
       </span>
       <div className="min-w-0 overflow-hidden">
-        <p className="truncate text-sm font-medium leading-snug text-foreground" title={title}>
+        <p className="break-words text-sm font-medium leading-snug text-foreground sm:truncate" title={title}>
           {title}
         </p>
         <p className="mt-0.5 min-w-0 truncate text-xs text-muted-foreground">

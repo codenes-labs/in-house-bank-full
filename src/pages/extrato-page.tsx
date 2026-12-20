@@ -34,10 +34,19 @@ import {
   ALL_CASH_BOXES,
   CASH_BOX_EXTRATO_TYPE_FILTER_OPTIONS,
   CashBoxExtratoTypeFilter,
+  cashBoxHighlightedKey,
   filterCashBoxExtratoLines,
   parseCashBoxExtratoTypeFilter,
   summarizeCashBoxExtrato,
 } from '../domain/ledger/cash-box-extrato';
+import {
+  FREE_BALANCE_EXTRATO_TYPE_FILTER_OPTIONS,
+  FreeBalanceExtratoTypeFilter,
+  filterFreeBalanceExtratoLines,
+  freeBalanceHighlightedKey,
+  parseFreeBalanceExtratoTypeFilter,
+  summarizeFreeBalanceExtrato,
+} from '../domain/ledger/free-balance-extrato';
 import { filterLedgerLinesByDateRange } from '../domain/ledger/filter-ledger-lines-by-date-range';
 import {
   EXTRATO_KIND_OPTIONS,
@@ -72,12 +81,13 @@ function extratoPdfFilename(
   range: InstallmentDueDateRange,
   statusFilter: InstallmentExtratoStatusFilter,
   cashBox: { typeFilter: CashBoxExtratoTypeFilter; name: string | null },
+  freeBalanceTypeFilter: FreeBalanceExtratoTypeFilter,
 ): string {
   if (kind === ExtratoKind.CashBox) {
     return buildCashBoxExtratoPdfFilename(range, cashBox.typeFilter, cashBox.name);
   }
   if (kind === ExtratoKind.FreeBalance) {
-    return buildFreeBalanceExtratoPdfFilename(range);
+    return buildFreeBalanceExtratoPdfFilename(range, freeBalanceTypeFilter);
   }
   return buildInstallmentExtratoPdfFilename(range, statusFilter);
 }
@@ -117,6 +127,9 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [statusFilter, setStatusFilter] = useState<InstallmentExtratoStatusFilter>(InstallmentExtratoStatusFilter.All);
   const [cashBoxTypeFilter, setCashBoxTypeFilter] = useState<CashBoxExtratoTypeFilter>(CashBoxExtratoTypeFilter.All);
+  const [freeBalanceTypeFilter, setFreeBalanceTypeFilter] = useState<FreeBalanceExtratoTypeFilter>(
+    FreeBalanceExtratoTypeFilter.All,
+  );
   const [cashBoxFilter, setCashBoxFilter] = useState<string>(ALL_CASH_BOXES);
   const cashBoxes = bank.snapshot.cashBoxes;
   const selectedCashBox = cashBoxes.find((cashBox) => cashBox.id === cashBoxFilter) ?? null;
@@ -182,27 +195,37 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
     return ledgerLinesForKind;
   }, [activeRange, kind, ledgerLinesForKind, periodFilter]);
 
-  const lines = useMemo(
-    () =>
-      kind === ExtratoKind.CashBox
-        ? filterCashBoxExtratoLines(periodLines, cashBoxTypeFilter, effectiveCashBoxId)
-        : periodLines,
-    [cashBoxTypeFilter, effectiveCashBoxId, kind, periodLines],
-  );
+  const lines = useMemo(() => {
+    if (kind === ExtratoKind.CashBox) {
+      return filterCashBoxExtratoLines(periodLines, cashBoxTypeFilter, effectiveCashBoxId);
+    }
+    if (kind === ExtratoKind.FreeBalance) {
+      return filterFreeBalanceExtratoLines(periodLines, freeBalanceTypeFilter);
+    }
+    return periodLines;
+  }, [cashBoxTypeFilter, effectiveCashBoxId, freeBalanceTypeFilter, kind, periodLines]);
 
-  const cashBoxSummaries = useMemo(
-    () =>
-      kind === ExtratoKind.CashBox
-        ? {
-            periodSummary: summarizeCashBoxExtrato(
-              filterCashBoxExtratoLines(periodLines, CashBoxExtratoTypeFilter.All, effectiveCashBoxId),
-              CashBoxExtratoTypeFilter.All,
-            ),
-            summary: summarizeCashBoxExtrato(lines, cashBoxTypeFilter),
-          }
-        : null,
-    [cashBoxTypeFilter, effectiveCashBoxId, kind, lines, periodLines],
-  );
+  /** Totais do período inteiro (cards da tela) e do que está listado (PDF). */
+  const ledgerSummaries = useMemo(() => {
+    if (kind === ExtratoKind.CashBox) {
+      return {
+        periodSummary: summarizeCashBoxExtrato(
+          filterCashBoxExtratoLines(periodLines, CashBoxExtratoTypeFilter.All, effectiveCashBoxId),
+          CashBoxExtratoTypeFilter.All,
+        ),
+        summary: summarizeCashBoxExtrato(lines, cashBoxTypeFilter),
+        highlightedKey: cashBoxHighlightedKey(cashBoxTypeFilter),
+      };
+    }
+    if (kind === ExtratoKind.FreeBalance) {
+      return {
+        periodSummary: summarizeFreeBalanceExtrato(periodLines, FreeBalanceExtratoTypeFilter.All),
+        summary: summarizeFreeBalanceExtrato(lines, freeBalanceTypeFilter),
+        highlightedKey: freeBalanceHighlightedKey(freeBalanceTypeFilter),
+      };
+    }
+    return null;
+  }, [cashBoxTypeFilter, effectiveCashBoxId, freeBalanceTypeFilter, kind, lines, periodLines]);
 
   const lineGroups = useMemo(
     () => (periodFilter && kind !== ExtratoKind.Installments ? groupLedgerLinesByMonth(lines) : []),
@@ -212,7 +235,7 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
   const pdfDisabled =
     kind === ExtratoKind.Installments
       ? (installmentExtrato?.lines.length ?? 0) === 0
-      : lines.length === 0 && kind !== ExtratoKind.FreeBalance;
+      : lines.length === 0;
 
   async function downloadExtrato() {
     if (!periodFilter) {
@@ -225,11 +248,12 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
         kind === ExtratoKind.FreeBalance
           ? await generateFreeBalanceExtratoPdf({
               period: activeRange,
-              periodLines: lines,
-              allLines: ledgerLinesForKind,
-              currentBalanceCents: bank.snapshot.settings.freeBalanceCents,
+              typeFilterLabel:
+                FREE_BALANCE_EXTRATO_TYPE_FILTER_OPTIONS.find((option) => option.value === freeBalanceTypeFilter)
+                  ?.label ?? 'Todos',
+              groups: lineGroups,
+              summary: ledgerSummaries?.summary ?? summarizeFreeBalanceExtrato([], freeBalanceTypeFilter),
               settings: pdfSettings,
-              issuedAt: new Date(),
             })
           : kind === ExtratoKind.Installments
             ? await generateInstallmentExtratoPdf({
@@ -248,14 +272,14 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
                   'Todos',
                 cashBoxLabel: selectedCashBox?.name ?? 'Todas',
                 groups: lineGroups,
-                summary: cashBoxSummaries?.summary ?? summarizeCashBoxExtrato([], cashBoxTypeFilter),
+                summary: ledgerSummaries?.summary ?? summarizeCashBoxExtrato([], cashBoxTypeFilter),
                 settings: pdfSettings,
               });
       downloadPdfBytes(
         extratoPdfFilename(kind, activeRange, statusFilter, {
           typeFilter: cashBoxTypeFilter,
           name: selectedCashBox?.name ?? null,
-        }),
+        }, freeBalanceTypeFilter),
         bytes,
       );
     } finally {
@@ -305,6 +329,20 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
                     onChange={(event) => setCashBoxTypeFilter(parseCashBoxExtratoTypeFilter(event.target.value))}
                   >
                     {CASH_BOX_EXTRATO_TYPE_FILTER_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </SelectInput>
+                </FilterField>
+              ) : null}
+              {kind === ExtratoKind.FreeBalance ? (
+                <FilterField label="Tipo" className="w-full sm:max-w-[12rem]">
+                  <SelectInput
+                    value={freeBalanceTypeFilter}
+                    onChange={(event) => setFreeBalanceTypeFilter(parseFreeBalanceExtratoTypeFilter(event.target.value))}
+                  >
+                    {FREE_BALANCE_EXTRATO_TYPE_FILTER_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
@@ -363,8 +401,11 @@ function ExtratoContent({ kind }: { kind: ExtratoKindValue }) {
         </>
       ) : periodFilter ? (
         <>
-        {kind === ExtratoKind.CashBox && cashBoxSummaries ? (
-          <CashBoxExtratoSummary summary={cashBoxSummaries.periodSummary} typeFilter={cashBoxTypeFilter} />
+        {ledgerSummaries ? (
+          <CashBoxExtratoSummary
+            summary={ledgerSummaries.periodSummary}
+            highlightedKey={ledgerSummaries.highlightedKey}
+          />
         ) : null}
         <Card className="grid min-w-0 gap-3 overflow-hidden">
           <h2 className="font-semibold">Histórico</h2>
