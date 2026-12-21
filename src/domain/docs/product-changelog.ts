@@ -43,6 +43,12 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
           'PDF do extrato de Parcelamento (SPEC-16): totais por status, coluna Status com selo colorido, visual em azul da marca e paginação sem cortar linhas.',
         ],
       },
+      {
+        title: 'Corrigido',
+        items: [
+          'Ao abrir ou recarregar uma tela pela URL (Novo parcelamento, Ajustes, Caixinhas, Saldo livre e outras), campos como Beneficiário, Pix e destinos do Assistente financeiro apareciam em branco mesmo com os dados salvos, e salvar de novo apagava o que estava salvo. Agora a tela só aparece depois que os dados da conta carregam, e nada é gravado enquanto eles não carregarem. Usuário e Configurações gerais continuam acessíveis se o carregamento falhar.',
+        ],
+      },
     ],
   },
   {

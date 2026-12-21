@@ -31,6 +31,7 @@ Marcos do produto In House Bank. Atualize **neste arquivo** e em `src/domain/doc
 
 ### Corrigido
 
+- **Todas as telas logadas** (Ajustes, Novo parcelamento, Caixinhas, Saldo livre, Início, relatórios): ao abrir ou recarregar a página direto pela URL, formulários que partem dos dados salvos (Beneficiário, Pix, Instituição e Cidade do carnê; destinos do Assistente financeiro em "Escolher caixinha…") abriam em branco e salvar de novo apagava o que estava salvo. Um portão único no shell logado (`BankLoadGate`) só mostra a tela depois que os dados da conta carregam (esqueleto enquanto carrega; aviso com "Tentar de novo" se falhar). Usuário (senha e 2FA) e Configurações gerais continuam abertos mesmo se o carregamento falhar. Além disso, nenhuma gravação de dados da conta (`run`, `applyIncomeSplit`, tema) acontece antes do carregamento ou depois de uma falha (`guardBankWrites`).
 - Extrato de Parcelamento: selo de status e valor alinhados em todas as linhas do histórico.
 - Postgres local (`pg-neon-compat`): transação devolve linhas de cada query — corrige `GET /api/bank` 500 após salvar tema/configurações.
 
