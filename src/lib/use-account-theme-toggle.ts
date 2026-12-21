@@ -11,10 +11,10 @@ export function useAccountThemeToggle() {
 
   const toggle = useCallback(() => {
     const next: ThemeMode = mode === 'dark' ? 'light' : 'dark';
-    if (session?.user.id && bank.ready) {
+    if (session?.user.id && bank.ready && !bank.error) {
       void bank.saveSettings({ ...bank.snapshot.settings, theme: next });
     }
-  }, [bank.ready, bank.saveSettings, bank.snapshot.settings, mode, session?.user.id]);
+  }, [bank.ready, bank.error, bank.saveSettings, bank.snapshot.settings, mode, session?.user.id]);
 
   return { mode, toggle };
 }

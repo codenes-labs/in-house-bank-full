@@ -18,10 +18,19 @@ function buildTaggedQuery(
     const result = await runner.query(text, values);
     return result.rows as Row[];
   };
-  const base = client
-    ? runOnClient(client)
-    : pool.query(text, values).then((result) => result.rows as Row[]);
-  return Object.assign(base, { _runOnClient: runOnClient });
+  // Preguiçoso, como o driver Neon: só executa quando alguém espera o resultado. Executar já na criação
+  // rodava cada comando de `sql.transaction` duas vezes (fora e dentro da transação) e, no bootstrap, em paralelo.
+  let started: Promise<Row[]> | undefined;
+  const start = (): Promise<Row[]> =>
+    (started ??= client ? runOnClient(client) : pool.query(text, values).then((result) => result.rows as Row[]));
+  const pending = {
+    then: (onFulfilled?: (rows: Row[]) => unknown, onRejected?: (reason: unknown) => unknown) =>
+      start().then(onFulfilled, onRejected),
+    catch: (onRejected?: (reason: unknown) => unknown) => start().catch(onRejected),
+    finally: (onFinally?: () => void) => start().finally(onFinally),
+    _runOnClient: runOnClient,
+  };
+  return pending as unknown as PendingPgQuery;
 }
 
 function isPendingPgQuery(value: unknown): value is PendingPgQuery {

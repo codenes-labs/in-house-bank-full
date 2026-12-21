@@ -53,7 +53,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback(() => {
     const next: ThemeMode = mode === 'dark' ? 'light' : 'dark';
-    if (loggedIn && bank.ready) {
+    if (loggedIn && bank.ready && !bank.error) {
       void bank.saveSettings({ ...bank.snapshot.settings, theme: next });
       return;
     }

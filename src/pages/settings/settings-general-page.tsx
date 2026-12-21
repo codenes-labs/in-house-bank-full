@@ -30,7 +30,7 @@ export function SettingsGeneralPage() {
     event.preventDefault();
     try {
       applyUiFontScale(fontScale);
-      if (auth.session?.user.id && bank.ready) {
+      if (auth.session?.user.id && bank.ready && !bank.error) {
         await bank.saveSettings({ ...settings, theme: themeMode });
       }
       setError(null);

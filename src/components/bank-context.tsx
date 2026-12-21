@@ -16,6 +16,7 @@ import { applyIncomeSplitWrites } from '../domain/income-assistant/apply-income-
 import { createHttpBankRepository } from '../repositories/http-bank-repository';
 import type { BankRepository } from '../repositories/bank-repository';
 import { useAuth } from './auth-context';
+import { guardBankWrites } from './bank-write-guard';
 
 interface BankContextValue {
   ready: boolean;
@@ -84,12 +85,15 @@ export function BankProvider({ children }: { children: ReactNode }) {
   const value = useMemo<BankContextValue>(() => {
     const repository: BankRepository | null = userId ? createHttpBankRepository() : null;
 
-    async function run(work: (repo: BankRepository) => Promise<void>): Promise<void> {
+    const loadState = () => ({ ready, error });
+
+    // Nenhuma gravação sai antes de o snapshot carregar (ou se o carregamento falhou): ver bank-write-guard.
+    const run = guardBankWrites(loadState, async (work: (repo: BankRepository) => Promise<void>): Promise<void> => {
       if (!repository) {
         throw new Error('Entre na conta para salvar.');
       }
       setSnapshot(await runBankMutation(snapshot, isDemo, repository, work));
-    }
+    });
 
     return {
       ready,
@@ -121,7 +125,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
       saveFreeBalanceWithdrawal: (withdrawal, settings) =>
         run((repo) => repo.saveFreeBalanceWithdrawal(withdrawal, settings)),
       importBackup: (backup) => run((repo) => repo.importBackup(backup)),
-      applyIncomeSplit: async (config, operations) => {
+      applyIncomeSplit: guardBankWrites(loadState, async (config, operations) => {
         if (!repository) {
           throw new Error('Entre na conta para salvar.');
         }
@@ -134,7 +138,7 @@ export function BankProvider({ children }: { children: ReactNode }) {
             setSnapshot,
           ),
         );
-      },
+      }),
     };
   }, [error, isDemo, ready, snapshot, userId]);
 

@@ -26,6 +26,9 @@ test: ## Vitest (rápido, sem coverage)
 test-bank-isolation: ## Integração RLS no Postgres (compose com db no ar; opt-in)
 	RUN_BANK_ISOLATION=1 npm test -- src/server/bank-isolation.integration.spec.ts
 
+test-assistant-persistence: ## Ida e volta do Assistente financeiro pelo handler real e Postgres (opt-in; DATABASE_URL e JWT_SECRET)
+	RUN_ASSISTANT_PERSISTENCE=1 npm test -- src/server/assistant-persistence.integration.spec.ts
+
 test-coverage: ## Vitest + coverage (mesmo gate do CI)
 	npm run test:coverage
 

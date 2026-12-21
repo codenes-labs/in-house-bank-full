@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/app-shell';
+import { BankLoadGate } from './components/bank-load-gate';
 import { useAuth } from './components/auth-context';
 import { AuthPage } from './pages/auth-page';
 import { ChangePasswordPage } from './pages/change-password-page';
@@ -77,7 +78,9 @@ function PrivateRoutes() {
   }
   return (
     <AppShell>
-      <Outlet />
+      <BankLoadGate>
+        <Outlet />
+      </BankLoadGate>
     </AppShell>
   );
 }
