@@ -107,6 +107,13 @@ function allCachedKeys(): string[] {
   return [...caches.values()].flatMap((cache) => [...cache.store.keys()]);
 }
 
+/** Resposta que o navegador entrega depois de seguir um 307 (como a Cloudflare faz em /index.html). */
+function redirected(response: Response, to: string): Response {
+  Object.defineProperty(response, 'redirected', { value: true });
+  Object.defineProperty(response, 'url', { value: `${ORIGIN}${to}` });
+  return response;
+}
+
 function html(body = '<html>shell</html>') {
   return () => new Response(body, { headers: { 'content-type': 'text/html' } });
 }
@@ -116,7 +123,8 @@ beforeEach(() => {
   online = true;
   fetched = [];
   network = new Map<string, () => Response>([
-    ['/index.html', html()],
+    // Cloudflare: GET /index.html responde 307 Location: / ; o fetch segue e entrega redirected=true.
+    ['/index.html', () => redirected(html()(), '/')],
     ['/', html()],
     ['/inicio', html()],
     ['/assets/index-abc.js', () => new Response('js', { headers: { 'content-type': 'text/javascript' } })],
@@ -175,7 +183,7 @@ describe('service worker: cache de assets', () => {
   });
 
   it('o precache também ignora HTML no lugar de asset', async () => {
-    network.set('/index.html', html('<script src="/assets/index-abc.js"></script>'));
+    network.set('/', html('<script src="/assets/index-abc.js"></script>'));
     network.set('/assets/index-abc.js', htmlFallback);
     let installed: Promise<unknown> = Promise.resolve();
     handlers.install({ waitUntil: (promise: Promise<unknown>) => (installed = promise) });
@@ -210,7 +218,7 @@ describe('service worker: shell offline', () => {
     const result = dispatchFetch('/inicio', { mode: 'navigate' });
     expect(result.handled).toBe(true);
     expect(await (await result.response)!.text()).toContain('shell');
-    expect(allCachedKeys()).toContain('/index.html');
+    expect(allCachedKeys()).toContain('/');
   });
 
   it('navegação offline cai no shell guardado, em qualquer rota', async () => {
@@ -236,14 +244,14 @@ describe('service worker: shell offline', () => {
 
   it('install guarda o shell e os assets citados no index.html, e nada de /api', async () => {
     network.set(
-      '/index.html',
+      '/',
       html('<script src="/assets/index-abc.js"></script><link href="/assets/index-abc.css" rel="stylesheet"><a href="/api/bank">'),
     );
     let installed: Promise<unknown> = Promise.resolve();
     handlers.install({ waitUntil: (promise: Promise<unknown>) => (installed = promise) });
     await installed;
     const keys = allCachedKeys();
-    expect(keys).toEqual(expect.arrayContaining(['/index.html', '/assets/index-abc.js', '/assets/index-abc.css']));
+    expect(keys).toEqual(expect.arrayContaining(['/', '/assets/index-abc.js', '/assets/index-abc.css']));
     expect(keys.some((key) => key.startsWith('/api'))).toBe(false);
   });
 
@@ -258,4 +266,100 @@ describe('service worker: shell offline', () => {
     expect(caches.has('outro-app')).toBe(true);
     expect([...caches.keys()].some((name) => name.startsWith('ihb-shell-'))).toBe(true);
   });
+});
+
+describe('service worker: nunca entrega nem guarda resposta redirecionada (hotfix ERR_FAILED)', () => {
+  const navigate = (path = '/inicio') => dispatchFetch(path, { mode: 'navigate' }).response as Promise<Response>;
+
+  it.each(['/inicio', '/entrar', '/'])('navegação em %s recebe resposta NÃO redirecionada, 200', async (path) => {
+    const response = await navigate(path);
+    expect(response.redirected).toBe(false);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('shell');
+  });
+
+  it('o shell é buscado na raiz "/" e nunca em /index.html (que redireciona 307)', async () => {
+    await navigate('/inicio');
+    expect(fetched).toContain('/');
+    expect(fetched).not.toContain('/index.html');
+  });
+
+  it('mesmo se a raiz um dia redirecionar: entrega resposta reconstruída e não guarda no cache', async () => {
+    network.set('/', () => redirected(html('<html>shell</html>')(), '/entrar'));
+    const response = await navigate('/inicio');
+    expect(response.redirected).toBe(false);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('shell');
+    expect(allCachedKeys()).toEqual([]);
+  });
+
+  it('resposta 3xx ou opaqueredirect não é entregue nem guardada: cai no shell guardado', async () => {
+    await navigate('/inicio');
+    network.set('/', () => new Response(null, { status: 307, headers: { location: '/x' } }));
+    const response = await navigate('/inicio');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('shell');
+  });
+
+  it('nada do cache do shell é redirecionado ou 3xx', async () => {
+    await navigate('/inicio');
+    for (const cache of caches.values()) {
+      for (const stored of cache.store.values()) {
+        expect(stored.redirected).toBe(false);
+        expect(stored.status).toBeLessThan(300);
+      }
+    }
+  });
+
+  it('offline continua abrindo o shell guardado', async () => {
+    await navigate('/inicio');
+    online = false;
+    const response = await navigate('/entrar');
+    expect(response.redirected).toBe(false);
+    expect(await response.text()).toContain('shell');
+  });
+
+  it('cache do shell é ihb-shell-v2 e o activate apaga o v1 (pode ter lixo redirecionado)', async () => {
+    const old = new FakeCache();
+    await old.put('/index.html', redirected(html()(), '/'));
+    caches.set('ihb-shell-v1', old);
+    let activated: Promise<unknown> = Promise.resolve();
+    handlers.activate({ waitUntil: (promise: Promise<unknown>) => (activated = promise) });
+    await activated;
+    expect(caches.has('ihb-shell-v1')).toBe(false);
+    await navigate('/inicio');
+    expect(caches.has('ihb-shell-v2')).toBe(true);
+  });
+
+  it('quem tinha o SW quebrado: v1 com /index.html redirecionado nunca é servido offline', async () => {
+    const old = new FakeCache();
+    await old.put('/index.html', redirected(html()(), '/'));
+    caches.set('ihb-shell-v1', old);
+    let activated: Promise<unknown> = Promise.resolve();
+    handlers.activate({ waitUntil: (promise: Promise<unknown>) => (activated = promise) });
+    await activated;
+    online = false;
+    await expect(navigate('/inicio')).rejects.toThrow();
+  });
+
+  it('install usa a raiz e não guarda asset redirecionado', async () => {
+    network.set('/', html('<script src="/assets/index-abc.js"></script>'));
+    network.set('/assets/index-abc.js', () => redirected(new Response('js', { headers: { 'content-type': 'text/javascript' } }), '/assets/outro.js'));
+    let installed: Promise<unknown> = Promise.resolve();
+    handlers.install({ waitUntil: (promise: Promise<unknown>) => (installed = promise) });
+    await installed;
+    expect(fetched).not.toContain('/index.html');
+    expect(allCachedKeys()).toContain('/');
+    expect(allCachedKeys()).not.toContain('/assets/index-abc.js');
+  });
+
+  it.each(['/icons/icon-192.png', '/manifest.webmanifest', '/assets/index-abc.js'])(
+    'subrecurso %s redirecionado: entrega sem redirected e não guarda',
+    async (path) => {
+      network.set(path, () => redirected(new Response('x', { headers: { 'content-type': 'text/javascript' } }), '/outro'));
+      const response = await dispatchFetch(path).response;
+      expect(response!.redirected).toBe(false);
+      expect(allCachedKeys()).not.toContain(path);
+    },
+  );
 });

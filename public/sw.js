@@ -8,19 +8,41 @@
  *  - respostas com erro ou com Cache-Control no-store/private não são guardadas;
  *  - navegação: rede primeiro; sem rede, cai no index.html guardado (o app mostra o
  *    alerta "Tentar de novo" quando /api/bank falha, sem gravar nada).
+ *  - NUNCA entrega nem guarda resposta redirecionada (redirected, opaqueredirect ou 3xx):
+ *    o navegador recusa (ERR_FAILED) uma navegação respondida com resposta redirecionada, e a
+ *    Cloudflare responde 307 em /index.html. Por isso o shell é buscado em "/" (200 direto) e
+ *    qualquer resposta redirecionada é reconstruída (cleanResponse) e não vai para o cache.
  *  - o cache de assets só recebe resposta ok que NÃO seja text/html (o fallback de SPA devolve
  *    index.html com 200 para /assets/inexistente.js) e guarda no máximo MAX_ASSET_ENTRIES.
  * Atualização: skipWaiting + claim. O shell é rede primeiro (sempre a versão nova quando
  * online) e os assets têm hash no nome, então a versão velha nunca "gruda".
  */
-const SHELL_CACHE = 'ihb-shell-v1';
+const SHELL_CACHE = 'ihb-shell-v2';
 const ASSET_CACHE = 'ihb-assets-v2';
 const MAX_ASSET_ENTRIES = 60;
-const SHELL_KEY = '/index.html';
+const SHELL_KEY = '/';
 const CACHE_PREFIX = 'ihb-';
 
+function isRedirect(response) {
+  return Boolean(
+    response && (response.redirected || response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)),
+  );
+}
+
+/** Resposta que veio de redirecionamento vira uma nova, sem o sinal "redirected" (aceita em navegação). */
+function cleanResponse(response) {
+  if (!response || !response.redirected) {
+    return response;
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
 function isCacheable(response) {
-  if (!response || !response.ok) {
+  if (!response || !response.ok || isRedirect(response)) {
     return false;
   }
   const control = (response.headers.get('cache-control') || '').toLowerCase();
@@ -76,8 +98,11 @@ async function remember(cacheName, key, response) {
 async function networkFirstShell() {
   try {
     const response = await self.fetch(SHELL_KEY);
+    if (isRedirect(response) && !response.redirected) {
+      throw new Error('shell redirecionado');
+    }
     await remember(SHELL_CACHE, SHELL_KEY, response);
-    return response;
+    return cleanResponse(response);
   } catch (cause) {
     const cache = await self.caches.open(SHELL_CACHE);
     const cached = await cache.match(SHELL_KEY);
@@ -96,14 +121,14 @@ async function cacheFirstAsset(request) {
   }
   const response = await self.fetch(request);
   await remember(ASSET_CACHE, request, response);
-  return response;
+  return cleanResponse(response);
 }
 
 async function networkFirstStatic(request) {
   try {
     const response = await self.fetch(request);
     await remember(ASSET_CACHE, request, response);
-    return response;
+    return cleanResponse(response);
   } catch (cause) {
     const cache = await self.caches.open(ASSET_CACHE);
     const cached = await cache.match(request);
