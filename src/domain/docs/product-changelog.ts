@@ -18,6 +18,7 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
       {
         title: 'Adicionado',
         items: [
+          'App instalável (SPEC-25): instale o In House Bank pelo navegador (Android/Chrome ou iPhone/Safari, Compartilhar > Adicionar à Tela de Início) e abra o app mesmo sem internet. Só o app é guardado no aparelho, nunca dados da conta; sem internet os dados continuam exigindo conexão, e abrir sem rede não desloga: aparece "Sem conexão" com "Tentar de novo". "Sair" também funciona sem internet: sempre encerra o login neste aparelho.',
           'Relatório Divisões (Relatórios, depois de Saldo livre): o Registro de divisões saiu do Assistente financeiro e virou relatório no padrão dos outros extratos: filtro Período, botão Baixar extrato (PDF), resumo e lista por mês, com a ordem quando há mais de uma divisão no mês. O título do mês mostra só o nome, sem valor, como nos outros extratos. No assistente, "Já aplicado" virou uma linha de status no passo 4 com o botão "Aplicar de novo", e o link "Objetivo personalizado" saiu do passo 3.',
           'Assistente financeiro refeito: faixa azul com renda e objetivos em cartões, passo 3 em cartões por fatia com selo de destino, resumo com bloco de Total e Aplicar dentro, Registro em linha do tempo com chips por destino, largura máxima de 1280px e barra fixa do celular mais estável.',
           'Assistente financeiro: Registro de divisões na tela (5 mais recentes e Ver todas), resumo como passo 4 sem acompanhar a rolagem, mês da renda sempre o atual e sem o link Ajustar destinos.',
