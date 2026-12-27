@@ -1,0 +1,20 @@
+{
+  "name": "In House Bank",
+  "short_name": "In House Bank",
+  "description": "Controle financeiro pessoal: caixinhas com rendimento, parcelamentos e carnês. O app não movimenta dinheiro.",
+  "id": "/",
+  "start_url": "/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "theme_color": "#1e3a8a",
+  "background_color": "#f4f7fb",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

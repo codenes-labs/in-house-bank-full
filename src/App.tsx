@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Button } from './components/ui';
 import { AppShell } from './components/app-shell';
 import { BankLoadGate } from './components/bank-load-gate';
 import { useAuth } from './components/auth-context';
@@ -50,10 +52,37 @@ import { HoldingCompaniesPage } from './pages/holding/holding-companies-page';
 import { HoldingNewCompanyPage } from './pages/holding/holding-new-company-page';
 import { HoldingCompanyDetailPage } from './pages/holding/holding-company-detail-page';
 
+function SessionUnavailable() {
+  const { retrySession } = useAuth();
+  const [retrying, setRetrying] = useState(false);
+  return (
+    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-4 p-6">
+      <h1 className="text-xl font-semibold text-foreground">Sem conexão</h1>
+      <p role="alert" className="text-muted-foreground">
+        Não foi possível falar com o servidor. Sua sessão continua guardada neste aparelho. Nenhum dado é mostrado nem
+        gravado sem conexão.
+      </p>
+      <Button
+        type="button"
+        disabled={retrying}
+        onClick={() => {
+          setRetrying(true);
+          void retrySession().finally(() => setRetrying(false));
+        }}
+      >
+        {retrying ? 'Tentando…' : 'Tentar de novo'}
+      </Button>
+    </main>
+  );
+}
+
 function ChangePasswordGate() {
-  const { session, loading, configured } = useAuth();
+  const { session, loading, configured, unavailable } = useAuth();
   if (loading) {
     return <p className="p-6">Carregando…</p>;
+  }
+  if (unavailable) {
+    return <SessionUnavailable />;
   }
   if (!session || !configured) {
     return <Navigate to="/entrar" replace />;
@@ -65,10 +94,13 @@ function ChangePasswordGate() {
 }
 
 function PrivateRoutes() {
-  const { session, loading, configured } = useAuth();
+  const { session, loading, configured, unavailable } = useAuth();
   const location = useLocation();
   if (loading) {
     return <p className="p-6">Carregando…</p>;
+  }
+  if (unavailable) {
+    return <SessionUnavailable />;
   }
   if (!session || !configured) {
     return <Navigate to="/entrar" replace />;

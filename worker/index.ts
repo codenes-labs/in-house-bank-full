@@ -1,6 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 
 import { createApiHandler } from '../src/server/create-api-handler';
+import { applyStaticAssetHeaders } from '../src/server/static-asset-headers';
 
 export interface Env {
   DATABASE_URL: string;
@@ -26,12 +27,15 @@ export default {
       });
       return handler(request);
     }
-    return withAssetSecurityHeaders(await env.ASSETS.fetch(request));
+    return withAssetSecurityHeaders(await env.ASSETS.fetch(request), url.pathname);
   },
 } satisfies ExportedHandler<Env>;
 
-function withAssetSecurityHeaders(response: Response): Response {
+function withAssetSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
+  if (response.ok) {
+    applyStaticAssetHeaders(pathname, headers);
+  }
   headers.set('x-content-type-options', 'nosniff');
   headers.set('referrer-policy', 'strict-origin-when-cross-origin');
   headers.set('x-frame-options', 'DENY');

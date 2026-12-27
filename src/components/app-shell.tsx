@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from './auth-context';
 import { DemoBanner } from './demo-banner';
+import { InstallAppNotice } from './install-app-notice';
 import { useAccountThemeToggle } from '../lib/use-account-theme-toggle';
 import { UserAccountMenu } from './user-account-menu';
 import { cx, Logo } from './ui';
@@ -128,7 +129,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
           <main className="app-scroll min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto overscroll-y-contain">
-            <div className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-28 pt-4 lg:px-8 lg:pb-10 lg:pt-8">{children}</div>
+            <div className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-28 pt-4 lg:px-8 lg:pb-10 lg:pt-8">
+              <InstallAppNotice />
+              {children}
+            </div>
           </main>
           <nav
             className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-border bg-card px-1 pb-[env(safe-area-inset-bottom)] lg:hidden"

@@ -3,6 +3,8 @@ import { isAccessTokenExpired } from '../lib/access-token-expiry';
 import { useSessionGuard } from '../lib/use-session-guard';
 import { AUTH_ACCOUNT_INACTIVE_EVENT } from '../lib/auth-account-inactive';
 import { authRequestInit, readAccessToken, writeAccessToken } from '../lib/auth-token';
+import { signOutBestEffort } from '../lib/sign-out';
+import { loadSession, planSessionState, type SessionLoadResult } from '../lib/session-load';
 
 export interface AuthSession {
   user: {
@@ -18,6 +20,9 @@ export interface AuthSession {
 interface AuthContextValue {
   configured: boolean;
   loading: boolean;
+  /** Há token guardado, mas a API não respondeu (sem rede): sem sessão carregada, sem deslogar. */
+  unavailable: boolean;
+  retrySession: () => Promise<void>;
   session: AuthSession | null;
   signIn: (
     email: string,
@@ -44,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
 
   const expireSession = useCallback(() => {
     writeAccessToken(null);
@@ -59,75 +65,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [expireSession]);
 
-  const applySessionResponse = useCallback(
-    (body: { configured?: boolean; user?: AuthSession['user'] | null; accountInactive?: boolean }) => {
-      if (body.accountInactive) {
+  const applyResult = useCallback(
+    (result: SessionLoadResult<AuthSession['user']>) => {
+      const plan = planSessionState(result, Boolean(readAccessToken()));
+      setConfigured(plan.configured);
+      setUnavailable(plan.unavailable);
+      if (plan.clearToken) {
         expireSession();
-        return;
-      }
-      setConfigured(body.configured !== false);
-      if (!body.user) {
-        expireSession();
-      } else {
-        setSession({ user: body.user });
+      } else if (plan.user) {
+        setSession({ user: plan.user });
       }
     },
     [expireSession],
+  );
+
+  const fetchSessionResult = useCallback(
+    () => loadSession<AuthSession['user']>(() => fetch('/api/auth/session', authRequestInit())),
+    [],
   );
 
   const refreshSession = useCallback(async () => {
     if (!readAccessToken()) {
       return;
     }
-    try {
-      const response = await fetch('/api/auth/session', authRequestInit());
-      if (!response.ok) {
-        expireSession();
-        return;
-      }
-      const body = (await response.json()) as {
-        configured?: boolean;
-        user?: AuthSession['user'] | null;
-        accountInactive?: boolean;
-      };
-      applySessionResponse(body);
-    } catch {
-      // Mantém sessão local se a rede falhar; próxima requisição ou nova checagem trata inatividade.
+    const result = await fetchSessionResult();
+    if (result.kind === 'unavailable') {
+      // Rede fora: mantém a sessão atual; a próxima checagem trata inatividade.
+      return;
     }
-  }, [applySessionResponse, expireSession]);
+    applyResult(result);
+  }, [applyResult, fetchSessionResult]);
+
+  /** "Tentar de novo" depois de abrir sem rede: busca a sessão outra vez, sem novo login. */
+  const retrySession = useCallback(async () => {
+    const result = await fetchSessionResult();
+    applyResult(result);
+  }, [applyResult, fetchSessionResult]);
 
   useEffect(() => {
     let active = true;
-    void fetch('/api/auth/session', authRequestInit())
-      .then(async (response) => {
-        if (!response.ok) {
-          return { configured: false, user: null };
-        }
-        return (await response.json()) as {
-          configured?: boolean;
-          user?: AuthSession['user'] | null;
-          accountInactive?: boolean;
-        };
-      })
-      .then((body) => {
-        if (!active) {
-          return;
-        }
-        applySessionResponse(body);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) {
-          return;
-        }
-        setConfigured(false);
-        expireSession();
-        setLoading(false);
-      });
+    void fetchSessionResult().then((result) => {
+      if (!active) {
+        return;
+      }
+      applyResult(result);
+      setLoading(false);
+    });
     return () => {
       active = false;
     };
-  }, [applySessionResponse, expireSession]);
+  }, [applyResult, fetchSessionResult]);
+
+  useEffect(() => {
+    if (!unavailable) {
+      return;
+    }
+    const onOnline = () => {
+      void retrySession();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [unavailable, retrySession]);
 
   useEffect(() => {
     const onInactive = () => expireSession();
@@ -158,6 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       configured,
       loading,
+      unavailable: unavailable && session === null,
+      retrySession,
       session,
       async signIn(email, password, options) {
         return authenticate('/api/auth/sign-in', { email, password, ...options }, setSession);
@@ -207,12 +207,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return null;
       },
       async signOut() {
-        await fetch('/api/auth/sign-out', authRequestInit({ method: 'POST' }));
-        writeAccessToken(null);
-        setSession(null);
+        await signOutBestEffort({
+          request: () => fetch('/api/auth/sign-out', authRequestInit({ method: 'POST' })),
+          clear: expireSession,
+        });
+        setUnavailable(false);
       },
     }),
-    [configured, loading, session],
+    [configured, expireSession, loading, retrySession, session, unavailable],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
