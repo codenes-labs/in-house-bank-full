@@ -47,6 +47,7 @@ export const PRODUCT_CHANGELOG: readonly ChangelogRelease[] = [
       {
         title: 'Corrigido',
         items: [
+          'App instalável: o app instalado podia abrir com "Não é possível acessar esse site". Corrigido no service worker (não usa mais resposta redirecionada); a atualização chega sozinha, sem reinstalar.',
           'Ao abrir ou recarregar uma tela pela URL (Novo parcelamento, Ajustes, Caixinhas, Saldo livre e outras), campos como Beneficiário, Pix e destinos do Assistente financeiro apareciam em branco mesmo com os dados salvos, e salvar de novo apagava o que estava salvo. Agora a tela só aparece depois que os dados da conta carregam, e nada é gravado enquanto eles não carregarem. Usuário e Configurações gerais continuam acessíveis se o carregamento falhar.',
         ],
       },
